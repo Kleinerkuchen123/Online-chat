@@ -118,6 +118,8 @@ aside{width:280px;flex:none;border-radius:24px;padding:22px;display:flex;flex-di
 .badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--gold);vertical-align:middle}
 
 /* ---------- Nachrichten ---------- */
+.newmsg{align-self:center;position:relative;z-index:6;margin:-48px auto 10px;padding:7px 14px;border-radius:999px;border:1px solid rgba(77,124,254,.6);background:var(--panel2,#1a1d24);color:#cfdcff;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+.newmsg[hidden]{display:none}
 #msgs{flex:1;overflow-y:auto;padding:20px 16px 8px;display:flex;flex-direction:column}
 #msgs::-webkit-scrollbar{width:6px}#msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:9px}
 .day{align-self:center;font-size:12px;color:var(--mute);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:4px 12px;border-radius:999px;margin:14px 0 10px}
@@ -502,6 +504,7 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
       </div>
     </div>
     <main id="msgs"></main>
+    <button id="newBtn" class="newmsg" type="button" hidden>↓ Neue Nachrichten</button>
     <div id="typing" class="typing"><span class="dots"><b></b><b></b><b></b></span><span id="typingText"></span></div>
 
     <div id="ctxBar" hidden>
@@ -1159,6 +1162,15 @@ function renderMessages(list) {
   list = (list || []).filter((m) => m && (m.text || m.image || m.poll));
   lastList = list;
   const box = $("msgs");
+  // Merken, ob man gerade unten ist – sonst bleibt die Stelle, an der man liest, stehen
+  const hadRows = rendered.length > 0, prevIds = new Set(rendered);
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 150;
+  let anchor = null;
+  if (hadRows && !nearBottom) {
+    const top = box.getBoundingClientRect().top;
+    const el = [...box.querySelectorAll(".row")].find((x) => x.getBoundingClientRect().bottom > top + 4);
+    if (el) anchor = { id: el.dataset.id, off: el.getBoundingClientRect().top - top };
+  }
   const same = !forceFull && rendered.length <= list.length && rendered.every((id, i) => list[i] && list[i].id === id);
   forceFull = false;
   if (!same) { box.innerHTML = ""; rendered = []; sigs = {}; }
@@ -1174,7 +1186,8 @@ function renderMessages(list) {
   }
   const initial = rendered.length === 0, fresh = list.slice(rendered.length);
   if (initial && list.length >= msgLimit) box.insertAdjacentHTML("afterbegin", `<button class="older" id="olderBtn" type="button">Ältere Nachrichten laden</button>`);
-  if (!initial) fresh.filter((m) => m.uid !== me.id).forEach((m) => {
+  const incoming = hadRows ? list.filter((m) => !prevIds.has(m.id)) : [];
+  incoming.filter((m) => m.uid !== me.id).forEach((m) => {
     notifyNew(m);
     const myMsg = m.replyTo && lastList.find((x) => x.id === m.replyTo.id)?.uid === me.id;
     if (mentionsMe(m)) showMentionPop(m, `${m.name} hat dich erwähnt`);
@@ -1201,12 +1214,19 @@ function renderMessages(list) {
     requestAnimationFrame(() => { box.scrollTop = box.scrollHeight - k.h + k.top; });
   } else if (pendingJump && box.querySelector(`.row[data-id="${CSS.escape(pendingJump)}"]`)) {
     const id = pendingJump; pendingJump = null; requestAnimationFrame(() => jumpTo(id));
-  } else if (fresh.length) {
-    const line = initial && $("unreadLine");
+  } else if (anchor && !incoming.some((m) => m.uid === me.id)) {
+    // Man liest gerade weiter oben: Position halten statt nach unten zu springen
+    const el = box.querySelector(`.row[data-id="${CSS.escape(anchor.id)}"]`);
+    if (el) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - anchor.off;
+    if (incoming.some((m) => m.uid !== me.id)) $("newBtn").hidden = false;
+  } else if (fresh.length && (!hadRows || nearBottom || incoming.some((m) => m.uid === me.id))) {
+    const line = !hadRows && initial && $("unreadLine");
     const scroll = () => { if (line) line.scrollIntoView({ block: "center" }); else box.scrollTop = box.scrollHeight; };
     requestAnimationFrame(scroll);
-    if (!line) box.querySelectorAll("img").forEach((img) => { if (!img.complete) img.addEventListener("load", scroll, { once: true }); });
-  }
+    // Bilder laden später nach – nur nachrutschen, wenn man noch unten ist
+    if (!line) box.querySelectorAll("img").forEach((img) => { if (!img.complete) img.addEventListener("load", () => { if (box.scrollHeight - box.scrollTop - box.clientHeight < 400) scroll(); }, { once: true }); });
+    $("newBtn").hidden = true;
+  } else if (incoming.some((m) => m.uid !== me.id)) $("newBtn").hidden = false;
   markRead();
 }
 function markRead() {
@@ -1353,7 +1373,7 @@ async function openRoom(id) {
   room = roomInfo(id).id; if (!isDM(room)) store.set("nc-room-" + me.id, room);
   $$('[data-act="clear"]').forEach((b) => (b.hidden = !me.admin || isDM(room)));
   if (isDM(room)) { dmSeen[room] = Date.now(); $("peopleModal").classList.remove("on"); }
-  rendered = []; presence = []; lastList = []; sigs = {}; $("msgs").innerHTML = "";
+  rendered = []; presence = []; lastList = []; sigs = {}; $("msgs").innerHTML = ""; $("newBtn").hidden = true;
   if (!joinedOnce) { dmList = []; dmSeen = {}; dmFirst = true; joinedOnce = true; }
   msgLimit = 150; keepScroll = null; pendingJump = null; pins = {}; pinsReady = false; pinTop = undefined; $("pinBar").classList.remove("pop"); slowSecs = 0; slowUntil = 0; searchCache = null; renderPins(); renderSlow();
   setCtx(null); clearImage(); renderTyping([]); showLock(false);
@@ -1930,6 +1950,9 @@ setInterval(checkIdle, 30e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wasOpen = !!document.querySelector(".modal.on, #lightbox.on"); $("confirmModal").classList.remove("on"); $("peopleModal").classList.remove("on"); $("profileModal").classList.remove("on"); $("pollModal").classList.remove("on"); $("pinsModal").classList.remove("on"); $("dmModal").classList.remove("on"); $("searchModal").classList.remove("on"); $("slowModal").classList.remove("on"); closeMenu(); closeLb(); closeAdmin(); if (ctx && !wasOpen) setCtx(null); $("mentionBox").hidden = true; } });
+
+$("newBtn").addEventListener("click", () => { const b = $("msgs"); b.scrollTo({ top: b.scrollHeight, behavior: "smooth" }); $("newBtn").hidden = true; });
+$("msgs").addEventListener("scroll", () => { const b = $("msgs"); if (b.scrollHeight - b.scrollTop - b.clientHeight < 150) $("newBtn").hidden = true; }, { passive: true });
 
 // =====================================================================
 //  ADMIN-MENÜ
