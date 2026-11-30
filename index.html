@@ -370,6 +370,24 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 .dm-new{height:26px;padding:0 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--mute)}
 .dm-new:hover{color:var(--ink)}
 .rtab .x{margin-left:4px;opacity:.6;font-size:15px;line-height:1}
+#mentionPop{position:fixed;z-index:75;left:50%;top:max(14px,env(safe-area-inset-top));width:min(440px,calc(100vw - 24px));transform:translate(-50%,-150%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.25),opacity .25s;
+  display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;border-radius:14px;background:var(--panel2);border:1px solid rgba(77,124,254,.7);color:var(--ink)}
+#mentionPop.on{transform:translate(-50%,0);opacity:1;animation:mGlow 1.4s ease-in-out .35s 3}
+@keyframes mGlow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 0 rgba(77,124,254,0)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 3px rgba(77,124,254,.55),0 0 34px 6px rgba(77,124,254,.6)}}
+#mentionPop .mt{font-size:13px;font-weight:700;color:#a9c0ff}
+#mentionPop .mx{font-size:14px;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#mentionPop .acts{display:flex;gap:6px;margin-top:8px}
+#mentionPop .cl{background:none;border:0;color:var(--mute);width:32px;height:32px;border-radius:8px;flex:none;font-size:18px;line-height:1}
+#mentionPop .cl:hover{background:var(--panel3);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){#mentionPop.on{animation:none}}
+#pinBar.pop{animation:pinPop .5s cubic-bezier(.2,.9,.3,1.3) both,pinGlow 1.2s ease-in-out .3s 3}
+@keyframes pinPop{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes pinGlow{0%,100%{box-shadow:0 0 0 0 rgba(77,124,254,0);background:var(--panel)}50%{box-shadow:0 0 0 2px rgba(77,124,254,.9),0 0 28px 4px rgba(77,124,254,.55);background:rgba(77,124,254,.16)}}
+#pinBar.pop #pinMain svg{animation:pinWiggle .6s ease-in-out .2s 2}
+@keyframes pinWiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}70%{transform:rotate(14deg)}}
+.badge.adm{margin-left:4px;font-size:9.5px;padding:1px 6px}
+.dm-send{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 4px}
+@media (prefers-reduced-motion:reduce){#pinBar.pop,#pinBar.pop #pinMain svg{animation:none}}
 #pinBar{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 #pinMain{flex:1;display:flex;align-items:center;gap:10px;min-width:0;background:none;border:0;text-align:left;padding:4px 0;color:var(--ink)}
 #pinMain svg{width:16px;height:16px;color:var(--accent);flex:none}
@@ -447,7 +465,7 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
       <div id="people"></div>
     </div>
     <div class="flex flex-col gap-2">
-      <button class="side-btn gold" data-act="admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Admin-Menü</button>
+      <button class="side-btn gold" data-act="admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="admLbl">Admin-Menü</span></button>
       <button class="side-btn danger" data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>Abmelden</button>
     </div>
   </aside>
@@ -532,7 +550,7 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
       <div class="w-11 h-11 rounded-2xl grid place-items-center" style="background:rgba(251,191,36,.15);color:var(--gold)">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
       </div>
-      <div class="flex-1"><h3 class="text-lg font-bold leading-tight">Admin-Menü</h3><p class="text-xs" style="color:var(--mute)">Benutzer und Räume verwalten</p></div>
+      <div class="flex-1"><h3 class="text-lg font-bold leading-tight" id="adminTitle">Admin-Menü</h3><p class="text-xs" style="color:var(--mute)" id="adminSub">Benutzer und Räume verwalten</p></div>
       <button class="icon-btn" id="adminX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="tabs">
@@ -542,7 +560,11 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
     </div>
     <div class="overflow-y-auto px-5 py-4 flex-1">
       <div id="tabDms" hidden>
-        <p class="text-sm mb-3" style="color:var(--mute)">Alle privaten Unterhaltungen. Alle Benutzer wissen, dass Admins hier mitlesen und unpassende Nachrichten löschen können.</p>
+        <p class="text-sm mb-3" style="color:var(--mute)">Alle privaten Unterhaltungen. Alle Benutzer wissen, dass Admins und Moderatoren hier mitlesen und unpassende Nachrichten löschen können.</p>
+        <div class="flex items-center justify-between gap-3 mb-3 p-4 rounded-2xl" style="background:var(--panel2);border:1px solid var(--line)">
+          <div class="text-sm"><b>Langsam-Modus für private Chats</b><div class="log-meta" id="dmSlowState">…</div></div>
+          <button class="btn sm" id="dmSlowBtn" type="button">Ändern</button>
+        </div>
         <div id="dmAdmin"></div>
       </div>
       <div id="tabLog" hidden>
@@ -642,7 +664,7 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 <!-- Dialog: Langsam-Modus -->
 <div id="slowModal" class="modal">
   <div class="box glass">
-    <h3 class="text-lg font-bold mb-1">Langsam-Modus</h3>
+    <h3 class="text-lg font-bold mb-1" id="slowTitle">Langsam-Modus</h3>
     <p class="text-sm mb-4" style="color:var(--mute)">Jeder darf in diesem Raum nur alle paar Sekunden eine Nachricht schicken. Admins und Moderatoren sind ausgenommen.</p>
     <div class="opt-list" id="slowOpts"></div>
     <button class="btn mt-4" id="slowX" style="width:100%">Schließen</button>
@@ -706,6 +728,12 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
   </div>
 </div>
 <div id="toast" class="glass"></div>
+<div id="mentionPop" role="alert" aria-live="assertive">
+  <div id="mpAv"></div>
+  <div class="flex-1" style="min-width:0"><div class="mt" id="mpTitle"></div><div class="mx" id="mpText"></div>
+    <div class="acts"><button class="btn sm grad" id="mpGo" type="button">Anzeigen</button></div></div>
+  <button class="cl" id="mpX" type="button" aria-label="Schließen">✕</button>
+</div>
 
 <script type="module">
 {
@@ -725,6 +753,7 @@ const nameOf = (uid) => (uid === me?.id ? me.name : (roster.find((u) => u.id ===
 const roomInfo = (id) => (isDM(id) ? { id, label: nameOf(dmOther(id)), icon: "", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>', dm: true } : ROOMS.find((x) => x.id === id) || ROOMS[0]);
 let dmList = [], dmSeen = {}; // private Unterhaltungen (Liste) und was schon gemeldet wurde
 let roomAccess = {};  // Räume, für die ich freigeschaltet bin
+let pinsReady = false;
 let mods = {}, pins = {}, slowSecs = 0, slowUntil = 0; // Moderatoren, angepinnte Nachrichten, Langsam-Modus
 let msgLimit = 150, keepScroll = null, pendingJump = null, forceFull = false; // "Ältere Nachrichten laden"
 const isMod = (id) => mods[id] === true;
@@ -840,7 +869,7 @@ async function firebaseBackend() {
       offs.push(D.onValue(r(`${b}/typing`), (s) => h.typing(Object.entries(s.val() || {}).filter(([id]) => id !== user.id).map(([, n]) => n)), fail));
       offs.push(D.onValue(r("mods"), (s) => h.mods(s.val() || {}), () => {}));
       offs.push(D.onValue(r(`${b}/pins`), (s) => h.pins(s.val() || {}), () => {}));
-      offs.push(D.onValue(r(`${b}/settings`), (s) => h.settings(s.val() || {}), () => {}));
+      offs.push(D.onValue(r(isDM(room) ? "dmSettings" : `${b}/settings`), (s) => h.settings(s.val() || {}), () => {}));
       subMsgs = (n) => {
         msgOff?.();
         msgOff = D.onValue(D.query(r(`${b}/messages`), D.limitToLast(n)), (s) => {
@@ -852,7 +881,8 @@ async function firebaseBackend() {
     setLimit: (n) => subMsgs?.(n),
     async fetchAll() { const s = await D.get(r(`${RP()}/messages`)), l = []; s.forEach((c) => { l.push({ id: c.key, ...c.val() }); }); return l; },
     pin: (id, m, on) => (on ? D.set(r(`${RP()}/pins/${id}`), { by: user.id, byName: user.name, at: D.serverTimestamp(), name: m.name || "?", text: preview(m).slice(0, 200), time: m.time || 0 }) : D.remove(r(`${RP()}/pins/${id}`))),
-    setSlow: (sec) => (sec ? D.set(r(`${RP()}/settings/slow`), sec) : D.remove(r(`${RP()}/settings/slow`))),
+    setSlow: (sec, dm = isDM(room)) => { const p = dm ? "dmSettings/slow" : `${RP()}/settings/slow`; return sec ? D.set(r(p), sec) : D.remove(r(p)); },
+    getDmSlow: async () => Number((await D.get(r("dmSettings/slow"))).val()) || 0,
     setMod: (uid, on) => (on ? D.set(r(`mods/${uid}`), true) : D.remove(r(`mods/${uid}`))),
     async hasAccess(roomId) {
       if (user.admin) return true;
@@ -865,7 +895,9 @@ async function firebaseBackend() {
       const key = D.push(r(`${RP()}/messages`)).key, data = { ...msg, uid: user.id, name: user.name, time: D.serverTimestamp() };
       try {
         if (isDM(room)) {
-          await D.set(r(`${RP()}/messages/${key}`), data);
+          // Falls die Firebase-Regeln noch alt sind (ohne lastPost), Nachricht trotzdem senden
+          await D.update(r(`${RP()}`), { [`messages/${key}`]: data, [`lastPost/${user.id}`]: D.serverTimestamp() })
+            .catch((e) => { if (!slowSecs && /permission/i.test(e?.message)) return D.set(r(`${RP()}/messages/${key}`), data); throw e; });
           // Eintrag in der Liste "Private Nachrichten" bei beiden
           const other = dmOther(room), entry = (w) => ({ with: w, last: D.serverTimestamp(), from: user.id, preview: preview(msg).slice(0, 80) });
           await D.update(r("dmIndex"), { [`${user.id}/${room}`]: entry(other), [`${other}/${room}`]: entry(user.id) }).catch(() => {});
@@ -902,6 +934,14 @@ async function firebaseBackend() {
       const s = await D.get(r("dms")), l = [];
       s.forEach((c) => { const msgs = []; c.child("messages").forEach((m) => { msgs.push({ id: m.key, ...m.val() }); }); l.push({ id: c.key, msgs }); });
       return l;
+    },
+    async adminSendDm(conv, text) {
+      const key = D.push(r(`dms/${conv}/messages`)).key;
+      const tag = me.admin ? { admin: true } : { mod: true };
+      await D.set(r(`dms/${conv}/messages/${key}`), { text, uid: user.id, name: user.name, ...tag, time: D.serverTimestamp() });
+      const [a, b] = conv.slice(3).split("_"), entry = (w) => ({ with: w, last: D.serverTimestamp(), from: user.id, preview: ((me.admin ? "Admin: " : "Mod: ") + text).slice(0, 80) });
+      await D.update(r("dmIndex"), { [`${a}/${conv}`]: entry(b), [`${b}/${conv}`]: entry(a) }).catch(() => {});
+      return { id: key, text, uid: user.id, name: user.name, ...tag, time: Date.now() };
     },
     async adminDelDm(conv, m) {
       await D.push(r("deletedLog"), { ...logEntry(m, "privat"), room: conv }).catch(() => {});
@@ -951,6 +991,7 @@ function demoBackend() {
   const emit = () => { h?.messages((rooms[room] || []).slice(-msgLimit)); emitRooms(); };
   let demoDms = {}, dmCbs = [];
   const emitDms = () => h?.dms(Object.entries(demoDms[me.id] || {}).map(([id, v]) => ({ id, ...v })));
+  const demoDmSettings = {};
   let demoMods = { leon: true }, demoPins = { schule: { s2: { by: "mia", byName: "Mia", at: Date.now() - 40 * 60e3, name: "Leon", text: "Seite 84, Nummer 3 bis 7. Abgabe ist Donnerstag.", time: Date.now() - 48 * 60e3 } }, glashuetten: {} }, demoSettings = { schule: {}, glashuetten: {} };
   const seed = (id) => {
     const t = Date.now();
@@ -994,7 +1035,7 @@ function demoBackend() {
       }
       emitDms();
       if (isDM(room) && !rooms[room]) rooms[room] = [];
-      h.mods({ ...demoMods }); h.pins({ ...(demoPins[room] || {}) }); h.settings({ ...(demoSettings[room] || {}) });
+      h.mods({ ...demoMods }); h.pins({ ...(demoPins[room] || {}) }); h.settings({ ...(isDM(room) ? demoDmSettings : demoSettings[room] || {}) });
       if (roomInfo(room).protect && !me.admin && !demoMembers[room]?.[me.id]) { h.status(true); h.online([]); h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin }))); h.locked(); return; }
       h.status(true); h.typing([]);
       if (isDM(room)) { const o = dmOther(room); h.online([{ id: me.id, name: me.name, online: true }, ...bots.filter((b) => b.id === o).map((b) => ({ ...b, online: true }))]); h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin }))); emit(); return; }
@@ -1025,6 +1066,7 @@ function demoBackend() {
     watchLog(cb) { logCbs.push(cb); cb([...demoLog]); return () => { logCbs = logCbs.filter((f) => f !== cb); }; },
     async clearLog() { demoLog = []; emitLog(); },
     async adminDms() { return Object.keys(rooms).filter(isDM).map((id) => ({ id, msgs: [...rooms[id]] })); },
+    async adminSendDm(conv, text) { const m = { id: "a" + Date.now(), text, uid: me.id, name: me.name, ...(me.admin ? { admin: true } : { mod: true }), time: Date.now() }; (rooms[conv] ||= []).push(m); if (conv === room) emit(); return m; },
     async adminDelDm(conv, m) { demoLog.unshift({ ...demoEntry(m, "privat"), room: conv }); rooms[conv] = rooms[conv].filter((x) => x.id !== m.id); emitLog(); if (conv === room) emit(); },
     async setAvatar(data) { if (data) demoAv[me.id] = data; else delete demoAv[me.id]; h?.avatars({ ...demoAv }); },
     async setProfile(key, val) { demoProf[me.id] = { ...(demoProf[me.id] || {}) }; if (val) demoProf[me.id][key] = val; else delete demoProf[me.id][key]; h?.profiles(JSON.parse(JSON.stringify(demoProf))); },
@@ -1035,7 +1077,8 @@ function demoBackend() {
     setLimit() { emit(); },
     async fetchAll() { return [...(rooms[room] || [])]; },
     async pin(id, m, on) { if (on) demoPins[room][id] = { by: me.id, byName: me.name, at: Date.now(), name: m.name, text: preview(m).slice(0, 200), time: m.time }; else delete demoPins[room][id]; h?.pins({ ...demoPins[room] }); },
-    async setSlow(sec) { if (sec) demoSettings[room].slow = sec; else delete demoSettings[room].slow; h?.settings({ ...demoSettings[room] }); },
+    async setSlow(sec, dm = isDM(room)) { const t = dm ? demoDmSettings : demoSettings[room]; if (sec) t.slow = sec; else delete t.slow; if (dm === isDM(room)) h?.settings({ ...t }); },
+    async getDmSlow() { return demoDmSettings.slow || 0; },
     async setMod(uid, on) { if (on) demoMods[uid] = true; else delete demoMods[uid]; h?.mods({ ...demoMods }); },
     typing() {},
     async leave() { h = null; },
@@ -1109,7 +1152,7 @@ function rowInner(m, first) {
   // eigene Farbe der Person auf die Blase anwenden
   const c = profiles[m.uid]?.color;
   if (isHex(c)) body = body.replace('<div class="bub', `<div style="${mine ? `background:linear-gradient(135deg,${c},${shade(c, 0.7)});box-shadow:0 6px 22px -8px ${c}b3` : `background:linear-gradient(135deg,${c}33,${c}14);border-color:${c}66`}" class="bub`);
-  return `${avatar(m.name || "?", "sm", false, m.uid)}<div>${!mine && first ? `<div class="who" style="color:${userColor(m.uid, m.name)}">${esc(m.name)}</div>` : ""}${body}${reactsHtml(m)}</div>`;
+  return `${avatar(m.name || "?", "sm", false, m.uid)}<div>${!mine && first ? `<div class="who" style="color:${userColor(m.uid, m.name)}">${esc(m.name)}${m.admin ? '<span class="badge adm">ADMIN</span>' : m.mod ? '<span class="badge mod">MOD</span>' : ""}</div>` : ""}${body}${reactsHtml(m)}</div>`;
 }
 
 function renderMessages(list) {
@@ -1131,7 +1174,12 @@ function renderMessages(list) {
   }
   const initial = rendered.length === 0, fresh = list.slice(rendered.length);
   if (initial && list.length >= msgLimit) box.insertAdjacentHTML("afterbegin", `<button class="older" id="olderBtn" type="button">Ältere Nachrichten laden</button>`);
-  if (!initial) fresh.filter((m) => m.uid !== me.id).forEach(notifyNew);
+  if (!initial) fresh.filter((m) => m.uid !== me.id).forEach((m) => {
+    notifyNew(m);
+    const myMsg = m.replyTo && lastList.find((x) => x.id === m.replyTo.id)?.uid === me.id;
+    if (mentionsMe(m)) showMentionPop(m, `${m.name} hat dich erwähnt`);
+    else if (myMsg) showMentionPop(m, `${m.name} hat dir geantwortet`);
+  });
   let markerDone = !initial || !lastRead;
   fresh.forEach((m) => {
     const idx = list.indexOf(m), prev = list[idx - 1], t = m.time || Date.now();
@@ -1192,7 +1240,7 @@ function renderPeople() {
   const others = on.filter((u) => u.id !== me.id);
   $("headAvatars").innerHTML = on.slice(0, 4).map((u) => avatar(u.name, "sm", true, u.id)).join("");
   $("headTitle").textContent = `${roomInfo(room).icon} ${roomInfo(room).label}`;
-  if (isDM(room)) { const o = dmOther(room), op = all.find((u) => u.id === o); $("headSub").textContent = `Private Nachricht · Admins können mitlesen · ${op?.online ? "online" : lastSeen(op?.last)}`; return; }
+  if (isDM(room)) { const o = dmOther(room), op = all.find((u) => u.id === o); $("headSub").textContent = `Private Nachricht · Admins & Mods können mitlesen · ${op?.online ? "online" : lastSeen(op?.last)}`; return; }
   $("headSub").textContent = `${on.length} online${off.length ? ` · ${off.length} offline` : ""}${others.length ? " · " + on.map((u) => (u.id === me.id ? "du" : u.name)).join(", ") : ""}`;
 }
 
@@ -1284,6 +1332,7 @@ function enterRoom() {
   $("meAv").innerHTML = avatar(me.name, "", false, me.id);
   refreshBadge();
   $$('[data-act="admin"],[data-act="clear"]').forEach((b) => (b.hidden = !me.admin));
+  refreshBadge();
   $("login").style.display = "none"; $("chat").classList.add("on");
   openRoom(store.get("nc-room-" + me.id) || "schule");
 }
@@ -1306,7 +1355,7 @@ async function openRoom(id) {
   if (isDM(room)) { dmSeen[room] = Date.now(); $("peopleModal").classList.remove("on"); }
   rendered = []; presence = []; lastList = []; sigs = {}; $("msgs").innerHTML = "";
   if (!joinedOnce) { dmList = []; dmSeen = {}; dmFirst = true; joinedOnce = true; }
-  msgLimit = 150; keepScroll = null; pendingJump = null; pins = {}; slowSecs = 0; slowUntil = 0; searchCache = null; renderPins(); renderSlow();
+  msgLimit = 150; keepScroll = null; pendingJump = null; pins = {}; pinsReady = false; pinTop = undefined; $("pinBar").classList.remove("pop"); slowSecs = 0; slowUntil = 0; searchCache = null; renderPins(); renderSlow();
   setCtx(null); clearImage(); renderTyping([]); showLock(false);
   lastRead = Number(store.get(`nc-read-${me.id}-${room}`)) || (DEMO && room === "glashuetten" ? Date.now() - 22.5 * 60e3 : 0);
   renderRoomTabs(); renderPeople();
@@ -1324,7 +1373,7 @@ async function openRoom(id) {
     profiles: (p) => { profiles = p || {}; refreshMe(); renderPeople(); renderMessages(lastList); renderProfileUi(); },
     mutes: (m) => { mutes = m || {}; renderPeople(); updateMuteUi(); renderAdminUsers(); },
     mods: (m) => { mods = m || {}; refreshBadge(); renderPeople(); renderAdminUsers(); renderPins(); renderSlow(); },
-    pins: (p) => { pins = p || {}; renderPins(); },
+    pins: (p) => { pins = p || {}; renderPins(); if (!pinsReady) { pinsReady = true; pinTop = pinList()[0] ? `${pinList()[0].id}:${pinList()[0].at || 0}` : null; } },
     settings: (st) => { slowSecs = Number(st?.slow) || 0; renderSlow(); },
     dms: (l) => { dmUpdate(l || []); },
     access: (rid, ok) => {
@@ -1376,7 +1425,7 @@ async function logout() {
 // =====================================================================
 const input = $("text");
 const autosize = () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; };
-const slowWaiting = () => !isDM(room) && !canModerate() && slowSecs > 0 && Date.now() < slowUntil;
+const slowWaiting = () => !canModerate() && slowSecs > 0 && Date.now() < slowUntil;
 const updateSend = () => { $("send").disabled = (!input.value.trim() && !pendingImg) || slowWaiting(); };
 input.addEventListener("input", () => {
   autosize(); updateSend(); updateMentionBox();
@@ -1682,7 +1731,26 @@ let adminUsersCache = [];
 function refreshBadge() {
   if (!me) return;
   $("meName").innerHTML = esc(me.name) + (me.admin ? ' <span class="badge">ADMIN</span>' : isMod(me.id) ? ' <span class="badge mod">MOD</span>' : "");
+  $$('[data-act="admin"]').forEach((b) => { b.hidden = !canModerate(); b.title = me.admin ? "Admin-Menü" : "Mod-Menü"; });
+  $$(".admLbl").forEach((l) => (l.textContent = me.admin ? "Admin-Menü" : "Mod-Menü"));
+  if (!canModerate() && $("adminModal").classList.contains("on")) closeAdmin();
 }
+
+// --- Leuchtendes Kärtchen, wenn man erwähnt wird oder eine Antwort bekommt ---
+let mpMsg = null, mpAction = null;
+function showMentionPop(m, title, action = null, btn = "Anzeigen") {
+  mpMsg = m; mpAction = action; $("mpGo").textContent = btn;
+  $("mpAv").innerHTML = avatar(m.name || "?", "", false, m.uid);
+  $("mpTitle").textContent = title;
+  $("mpText").textContent = preview(m);
+  const el = $("mentionPop"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(el._t); el._t = setTimeout(hideMentionPop, 8000);
+}
+function hideMentionPop() { $("mentionPop").classList.remove("on"); }
+$("mpX").addEventListener("click", hideMentionPop);
+$("mpGo").addEventListener("click", () => { hideMentionPop(); if (mpAction) mpAction(); else if (mpMsg) goToMessage(mpMsg.id); });
+$("mentionPop").addEventListener("mouseenter", () => clearTimeout($("mentionPop")._t));
+$("mentionPop").addEventListener("mouseleave", () => { $("mentionPop")._t = setTimeout(hideMentionPop, 4000); });
 
 // --- Private Nachrichten ---
 const dmReadAt = (id) => Number(store.get(`nc-read-${me.id}-${id}`)) || 0;
@@ -1692,7 +1760,9 @@ function dmUpdate(list) {
   // neue private Nachricht in einer anderen Unterhaltung melden
   if (!dmFirst) list.forEach((d) => {
     if (d.from !== me.id && d.id !== room && (d.last || 0) > (dmSeen[d.id] || 0) && (d.last || 0) > dmReadAt(d.id)) {
-      dmSeen[d.id] = d.last; toast(`Private Nachricht von ${nameOf(d.with)}`);
+      dmSeen[d.id] = d.last;
+      const fromName = d.from === d.with ? nameOf(d.with) : nameOf(d.from), viaAdmin = d.from !== d.with;
+      showMentionPop({ name: fromName, uid: d.from, text: (d.preview || "").replace(/^Admin: /, "") }, viaAdmin ? `Admin ${fromName} hat in deinen privaten Chat mit ${nameOf(d.with)} geschrieben` : `Private Nachricht von ${fromName}`, () => openDM(d.with), "Öffnen");
       notifyNew({ name: nameOf(d.with), uid: d.with, text: d.preview || "", dm: true });
     }
   });
@@ -1714,9 +1784,12 @@ $("dmX").addEventListener("click", () => $("dmModal").classList.remove("on"));
 
 // --- Angepinnte Nachrichten ---
 const pinList = () => Object.entries(pins).map(([id, p]) => ({ id, ...p })).sort((a, b) => (b.at || 0) - (a.at || 0));
+let pinTop = undefined; // zuletzt angezeigter Pin (undefined = Raum gerade geöffnet)
 function renderPins() {
   const l = isDM(room) ? [] : pinList();
   $("pinBar").hidden = !l.length || !$("lockView").hidden;
+  const top = l[0] ? `${l[0].id}:${l[0].at || 0}` : null;
+  if (pinsReady || !l.length) pinTop = top;
   if (!l.length) return;
   $("pinHead").textContent = `Angepinnt · ${l[0].name}`;
   $("pinText").textContent = l[0].text || "";
@@ -1791,28 +1864,35 @@ $("searchIn").addEventListener("input", runSearch);
 $("searchRes").addEventListener("click", (e) => { const b = e.target.closest("[data-sjump]"); if (b) { $("searchModal").classList.remove("on"); goToMessage(b.dataset.sjump); } });
 
 // --- Langsam-Modus ---
+let slowTarget = "room"; // "room" = aktueller Raum, "dm"/"dmAdmin" = alle privaten Chats
 const SLOW_OPTS = [[0, "Aus"], [5, "5 Sekunden"], [10, "10 Sekunden"], [30, "30 Sekunden"], [60, "1 Minute"], [300, "5 Minuten"]];
 const slowLabel = (s) => (s >= 60 ? `${s / 60} Min.` : `${s} s`);
 function renderSlow() {
-  $("slowBtn").hidden = !canModerate() || isDM(room);
+  $("slowBtn").hidden = !canModerate();
   $("slowBtn").classList.toggle("on", slowSecs > 0);
-  const show = slowSecs > 0 && !!me && !isDM(room);
+  const show = slowSecs > 0 && !!me;
   $("slowInfo").hidden = !show;
   if (!show) { updateSend(); return; }
-  if (canModerate()) { $("slowText").textContent = `Langsam-Modus an: alle ${slowLabel(slowSecs)} (gilt nicht für dich)`; $("slowInfo").classList.remove("wait"); }
+  if (canModerate()) { $("slowText").textContent = `Langsam-Modus${isDM(room) ? " (alle privaten Chats)" : ""} an: alle ${slowLabel(slowSecs)} (gilt nicht für dich)`; $("slowInfo").classList.remove("wait"); }
   else if (slowWaiting()) { $("slowText").textContent = `Langsam-Modus: du kannst in ${Math.ceil((slowUntil - Date.now()) / 1000)} s wieder schreiben`; $("slowInfo").classList.add("wait"); }
-  else { $("slowText").textContent = `Langsam-Modus: Jeder kann alle ${slowLabel(slowSecs)} schreiben`; $("slowInfo").classList.remove("wait"); }
+  else { $("slowText").textContent = isDM(room) ? `Langsam-Modus: In privaten Chats kannst du alle ${slowLabel(slowSecs)} schreiben` : `Langsam-Modus: Jeder kann alle ${slowLabel(slowSecs)} schreiben`; $("slowInfo").classList.remove("wait"); }
   updateSend();
 }
 setInterval(() => { if (me && slowSecs && slowUntil) { renderSlow(); if (!slowWaiting()) slowUntil = 0, renderSlow(); } }, 1000);
 $("slowBtn").addEventListener("click", () => {
+  slowTarget = isDM(room) ? "dm" : "room";
+  $("slowTitle").textContent = isDM(room) ? "Langsam-Modus für alle privaten Chats" : `Langsam-Modus für ${roomInfo(room).label}`;
   $("slowOpts").innerHTML = SLOW_OPTS.map(([v, l]) => `<button class="${v === slowSecs ? "on" : ""}" data-slow="${v}">${l}</button>`).join("");
   $("slowModal").classList.add("on");
 });
 $("slowOpts").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-slow]"); if (!b) return;
   const v = Number(b.dataset.slow); $("slowModal").classList.remove("on");
-  try { await backend.setSlow(v); toast(v ? `Langsam-Modus: alle ${slowLabel(v)}` : "Langsam-Modus aus"); } catch (err) { toast("Fehlgeschlagen: " + err.message); }
+  try {
+    await backend.setSlow(v, slowTarget === "dm" || slowTarget === "dmAdmin");
+    toast(v ? `Langsam-Modus${slowTarget !== "room" ? " (private Chats)" : ""}: alle ${slowLabel(v)}` : "Langsam-Modus aus");
+    if (slowTarget === "dmAdmin") renderDmSlowState();
+  } catch (err) { toast("Fehlgeschlagen: " + err.message); }
 });
 $("slowX").addEventListener("click", () => $("slowModal").classList.remove("on"));
 
@@ -1855,11 +1935,17 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wa
 //  ADMIN-MENÜ
 // =====================================================================
 function openAdmin() {
-  if (!me?.admin) return;
-  $("adminModal").classList.add("on"); renderAdminUsers(); adminDmOpen = null;
+  if (!canModerate()) return;
+  const full = me.admin;
+  document.querySelector('[data-atab="users"]').hidden = !full; $("logClear").hidden = !full;
+  $("adminTitle").textContent = full ? "Admin-Menü" : "Mod-Menü"; $("adminSub").textContent = full ? "Benutzer und Räume verwalten" : "Private Nachrichten und Protokoll";
+  if (!full && !$("tabUsers").hidden) document.querySelector('[data-atab="dms"]').click();
+  $("adminModal").classList.add("on"); adminDmOpen = null;
   if (!$("tabDms").hidden) loadAdminDms();
-  ROOMS.forEach((x) => adminOffs.push(backend.watchMembers(x.id, (m) => { adminMembers[x.id] = m || {}; renderAdminUsers(); })));
   if (backend.watchLog) adminOffs.push(backend.watchLog(renderLog));
+  if (!full) return;
+  renderAdminUsers();
+  ROOMS.forEach((x) => adminOffs.push(backend.watchMembers(x.id, (m) => { adminMembers[x.id] = m || {}; renderAdminUsers(); })));
   adminOffs.push(backend.watchUsers((users) => {
     users.sort((a, b) => (b.admin - a.admin) || a.name.localeCompare(b.name));
     adminUsers = users; adminUsersCache = users.filter((u) => u.admin).map((u) => u.id); renderAdminUsers();
@@ -1997,7 +2083,18 @@ $$("[data-atab]").forEach((t) => t.addEventListener("click", () => {
 const convIds = (c) => c.slice(3).split("_");
 const convNames = (c) => convIds(c).map(nameOf).join(" ↔ ");
 let adminDmData = [], adminDmOpen = null;
+async function renderDmSlowState() {
+  try { const v = await backend.getDmSlow(); $("dmSlowState").textContent = v ? `An: jeder kann alle ${slowLabel(v)} schreiben` : "Aus"; $("dmSlowState").dataset.v = v; }
+  catch { $("dmSlowState").textContent = "–"; }
+}
+$("dmSlowBtn").addEventListener("click", () => {
+  const cur = Number($("dmSlowState").dataset.v) || 0;
+  slowTarget = "dmAdmin"; $("slowTitle").textContent = "Langsam-Modus für alle privaten Chats";
+  $("slowOpts").innerHTML = SLOW_OPTS.map(([v, l]) => `<button class="${v === cur ? "on" : ""}" data-slow="${v}">${l}</button>`).join("");
+  $("slowModal").classList.add("on");
+});
 async function loadAdminDms() {
+  renderDmSlowState();
   $("dmAdmin").innerHTML = `<p class="text-sm" style="color:var(--mute)">Lade …</p>`;
   try { adminDmData = (await backend.adminDms()).filter((c) => c.msgs.length); renderAdminDms(); }
   catch (err) { $("dmAdmin").innerHTML = `<p class="text-sm" style="color:var(--bad)">Laden fehlgeschlagen: ${esc(err.message)}</p>`; }
@@ -2010,7 +2107,9 @@ function renderAdminDms() {
     $("dmAdmin").innerHTML = `<div class="flex items-center gap-2 mb-2"><button class="btn sm" data-dmback type="button">← Zurück</button><b class="text-sm">${esc(convNames(c.id))}</b></div>` + (msgs.length ? msgs.map((m) => `
       <div class="dmm">${avatar(m.name || "?", "sm", false, m.uid)}<div class="body"><div class="text-sm font-semibold">${esc(m.name || "?")} <span class="log-meta">${esc(dayOf(m.time || 0) + ", " + timeOf(m.time || 0))}</span></div>
         ${m.poll ? `<div class="log-text">Umfrage: ${esc(m.poll.q)}</div>` : ""}${isImg(m.image) ? `<img src="${m.image}" alt="Bild" data-logimg />` : ""}${m.text ? `<div class="log-text">${esc(m.text)}</div>` : ""}</div>
-        <button class="btn sm ghost-red" data-dmdel="${esc(m.id)}" type="button">Löschen</button></div>`).join("") : `<p class="text-sm" style="color:var(--mute)">Keine Nachrichten mehr.</p>`);
+        <button class="btn sm ghost-red" data-dmdel="${esc(m.id)}" type="button">Löschen</button></div>`).join("") : `<p class="text-sm" style="color:var(--mute)">Keine Nachrichten mehr.</p>`)
+      + `<form class="dm-send" id="dmSendForm"><input id="dmSendIn" class="field" style="flex:1" maxlength="1000" placeholder="Als Admin in diese Unterhaltung schreiben …" autocomplete="off" /><button class="btn grad" type="submit">Senden</button></form>
+         <p class="log-meta" style="margin-top:4px">Beide sehen deine Nachricht mit dem Abzeichen „ADMIN“.</p>`;
     return;
   }
   const list = [...adminDmData].sort((a, b) => Math.max(...b.msgs.map((m) => m.time || 0)) - Math.max(...a.msgs.map((m) => m.time || 0)));
@@ -2029,6 +2128,15 @@ $("dmAdmin").addEventListener("click", (e) => {
     const c = adminDmData.find((x) => x.id === adminDmOpen), m = c?.msgs.find((x) => x.id === d.dataset.dmdel); if (!m) return;
     ask("Private Nachricht löschen?", `Die Nachricht von ${m.name} wird gelöscht und im Protokoll gespeichert.`, "Löschen", async () => { await backend.adminDelDm(c.id, m); c.msgs = c.msgs.filter((x) => x.id !== m.id); renderAdminDms(); });
   }
+});
+$("dmAdmin").addEventListener("submit", async (e) => {
+  if (e.target.id !== "dmSendForm") return;
+  e.preventDefault();
+  const text = $("dmSendIn").value.trim(), c = adminDmData.find((x) => x.id === adminDmOpen);
+  if (!text || !c) return;
+  $("dmSendIn").value = "";
+  try { const m = await backend.adminSendDm(c.id, text); c.msgs.push(m); renderAdminDms(); toast("Nachricht gesendet ✓"); setTimeout(() => $("dmSendIn")?.focus(), 30); }
+  catch (err) { toast("Senden fehlgeschlagen: " + err.message); }
 });
 $("logList").addEventListener("click", (e) => { const img = e.target.closest("[data-logimg]"); if (img) { $("lbImg").src = img.src; $("lightbox").classList.add("on"); } });
 $("logClear").addEventListener("click", () => ask("Protokoll leeren?", "Alle Einträge im Protokoll der gelöschten Nachrichten werden endgültig entfernt.", "Leeren", () => backend.clearLog()));
