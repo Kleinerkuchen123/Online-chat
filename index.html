@@ -2169,12 +2169,12 @@ function renderAdminDms() {
     const c = adminDmData.find((x) => x.id === adminDmOpen);
     if (!c) { adminDmOpen = null; return renderAdminDms(); }
     const msgs = [...c.msgs].sort((a, b) => (a.time || 0) - (b.time || 0));
-    $("dmAdmin").innerHTML = `<div class="flex items-center gap-2 mb-2"><button class="btn sm" data-dmback type="button">← Zurück</button><b class="text-sm">${esc(convNames(c.id))}</b></div>` + (msgs.length ? msgs.map((m) => `
+    $("dmAdmin").innerHTML = `<div class="flex items-center gap-2 mb-2"><button class="btn sm" data-dmback type="button">← Zurück</button><b class="text-sm flex-1">${esc(convNames(c.id))}</b><button class="btn sm ghost-red" data-dmwipe type="button">Ganzen Chat löschen</button></div>` + (msgs.length ? msgs.map((m) => `
       <div class="dmm">${avatar(m.name || "?", "sm", false, m.uid)}<div class="body"><div class="text-sm font-semibold">${esc(m.name || "?")} <span class="log-meta">${esc(dayOf(m.time || 0) + ", " + timeOf(m.time || 0))}</span></div>
         ${m.poll ? `<div class="log-text">Umfrage: ${esc(m.poll.q)}</div>` : ""}${isImg(m.image) ? `<img src="${m.image}" alt="Bild" data-logimg />` : ""}${m.text ? `<div class="log-text">${esc(m.text)}</div>` : ""}</div>
         <button class="btn sm ghost-red" data-dmdel="${esc(m.id)}" type="button">Löschen</button></div>`).join("") : `<p class="text-sm" style="color:var(--mute)">Keine Nachrichten mehr.</p>`)
-      + `<form class="dm-send" id="dmSendForm"><input id="dmSendIn" class="field" style="flex:1" maxlength="1000" placeholder="Als Admin in diese Unterhaltung schreiben …" autocomplete="off" /><button class="btn grad" type="submit">Senden</button></form>
-         <p class="log-meta" style="margin-top:4px">Beide sehen deine Nachricht mit dem Abzeichen „ADMIN“.</p>`;
+      + `<form class="dm-send" id="dmSendForm"><input id="dmSendIn" class="field" style="flex:1" maxlength="1000" placeholder="${me.admin ? "Als Admin" : "Als Mod"} in diese Unterhaltung schreiben …" autocomplete="off" /><button class="btn grad" type="submit">Senden</button></form>
+         <p class="log-meta" style="margin-top:4px">Beide sehen deine Nachricht mit dem Abzeichen „${me.admin ? "ADMIN" : "MOD"}“.</p>`;
     return;
   }
   const list = [...adminDmData].sort((a, b) => Math.max(...b.msgs.map((m) => m.time || 0)) - Math.max(...a.msgs.map((m) => m.time || 0)));
@@ -2189,6 +2189,14 @@ $("dmAdmin").addEventListener("click", (e) => {
   if (img) { $("lbImg").src = img.src; $("lightbox").classList.add("on"); return; }
   if (o) { adminDmOpen = o.dataset.dmopen; renderAdminDms(); }
   if (b) { adminDmOpen = null; renderAdminDms(); }
+  if (e.target.closest("[data-dmwipe]")) {
+    const c = adminDmData.find((x) => x.id === adminDmOpen); if (!c) return;
+    ask("Ganzen Chat löschen?", `Der private Chat ${convNames(c.id)} wird für beide komplett gelöscht. Eine Kopie kommt ins Protokoll.`, "Chat löschen", async () => {
+      await backend.deleteDm(c.id);
+      adminDmData = adminDmData.filter((x) => x.id !== c.id); adminDmOpen = null; renderAdminDms();
+      if (room === c.id) { const first = ROOMS.find((x) => canSee(x.id)); if (first) openRoom(first.id); }
+    });
+  }
   if (d) {
     const c = adminDmData.find((x) => x.id === adminDmOpen), m = c?.msgs.find((x) => x.id === d.dataset.dmdel); if (!m) return;
     ask("Private Nachricht löschen?", `Die Nachricht von ${m.name} wird gelöscht und im Protokoll gespeichert.`, "Löschen", async () => { await backend.adminDelDm(c.id, m); c.msgs = c.msgs.filter((x) => x.id !== m.id); renderAdminDms(); });
