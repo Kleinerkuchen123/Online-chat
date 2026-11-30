@@ -1231,7 +1231,9 @@ function renderMessages(list) {
 }
 function markRead() {
   if (!me || document.hidden || !lastList.length) return;
-  const t = Math.max(...lastList.map((m) => m.time || 0));
+  // im privaten Chat auch die Zeit aus der DM-Liste nehmen (die ist ein paar ms später als die Nachricht)
+  const dl = (isDM(room) && dmList.find((d) => d.id === room)?.last) || 0;
+  const t = Math.max(dl, ...lastList.map((m) => m.time || 0));
   if (t > lastRead) { lastRead = t; store.set(`nc-read-${me.id}-${room}`, String(t)); }
 }
 
@@ -1787,7 +1789,9 @@ function dmUpdate(list) {
     }
   });
   list.forEach((d) => { dmSeen[d.id] = Math.max(dmSeen[d.id] || 0, d.last || 0); });
-  dmFirst = false; dmList = list; renderPeople(); renderRoomTabs();
+  dmFirst = false; dmList = list;
+  if (isDM(room)) markRead();
+  renderPeople(); renderRoomTabs();
 }
 function openDM(uid) { if (uid && uid !== me.id) openRoom(convId(me.id, uid)); }
 function openDmPicker() {
