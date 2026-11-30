@@ -936,7 +936,7 @@ async function firebaseBackend() {
       if (user.admin) return true;
       try { return (await D.get(r(`members/${roomId}/${user.id}`))).val() === true; } catch { return false; }
     },
-    watchMembers: (roomId, cb) => D.onValue(r(`members/${roomId}`), (s) => cb(s.val() || {}), () => cb({})),
+    watchMembers: (roomId, cb) => D.onValue(r(`members/${roomId}`), (s) => cb(s.val() || {}), () => cb(null)),
     setMember: (roomId, uid, on) => (on ? D.set(r(`members/${roomId}/${uid}`), true) : D.remove(r(`members/${roomId}/${uid}`))),
     async send(msg) {
       // Nachricht + "zuletzt geschrieben" (für den Langsam-Modus) in einem Schritt speichern
@@ -1292,7 +1292,7 @@ function markRead() {
   if (t > lastRead) { lastRead = t; store.set(`nc-read-${me.id}-${room}`, String(t)); }
 }
 
-let presence = [], roster = [];
+let presence = [], roster = [], roomMembers = null, roomMembersOff = null; // roomMembers: wer für den aktuellen Raum freigeschaltet ist
 const lastSeen = (t) => (t ? `zuletzt online: ${dayOf(t)}, ${timeOf(t)}` : "noch nie online");
 function renderOnline(list) { presence = list; renderPeople(); }
 function renderRoster(list) { roster = list; renderPeople(); }
@@ -1301,7 +1301,12 @@ function renderPeople() {
   const map = new Map(roster.map((u) => [u.id, { id: u.id, name: u.name, online: false, last: 0 }]));
   presence.forEach((p) => { if (roster.length && !map.has(p.id)) return; map.set(p.id, { ...(map.get(p.id) || {}), ...p }); });
   if (!map.has(me.id)) map.set(me.id, { id: me.id, name: me.name, online: true });
-  const all = [...map.values()];
+  let all = [...map.values()];
+  // in Gruppen nur Leute zeigen, die für diesen Raum freigeschaltet sind (Admins immer)
+  if (!isDM(room) && roomMembers) {
+    const adm = new Set(roster.filter((u) => u.admin).map((u) => u.id));
+    all = all.filter((u) => u.id === me.id || adm.has(u.id) || roomMembers[u.id] === true);
+  }
   const on = all.filter((u) => u.online).sort((a, b) => (a.id === me.id ? -1 : b.id === me.id ? 1 : a.name.localeCompare(b.name)));
   const off = all.filter((u) => !u.online).sort((a, b) => (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name));
   const row = (u) => {
@@ -1444,6 +1449,8 @@ async function openRoom(id) {
   msgLimit = 150; keepScroll = null; pendingJump = null; pins = {}; pinsReady = false; pinTop = undefined; $("pinBar").classList.remove("pop"); slowSecs = 0; slowUntil = 0; searchCache = null; renderPins(); renderSlow();
   setCtx(null); clearImage(); renderTyping([]); showLock(false);
   lastRead = Number(store.get(`nc-read-${me.id}-${room}`)) || (DEMO && room === "glashuetten" ? Date.now() - 22.5 * 60e3 : 0);
+  roomMembersOff?.(); roomMembersOff = null; roomMembers = null;
+  if (!isDM(room)) { const rid = room; roomMembersOff = backend.watchMembers(rid, (m) => { if (room !== rid) return; roomMembers = m; renderPeople(); }); }
   renderRoomTabs(); renderPeople();
   joined = true;
   backend.join({
@@ -1503,7 +1510,7 @@ async function leaveRoom() {
   $("chat").classList.remove("on"); $("login").style.display = "";
 }
 async function logout() {
-  roomWatchOff?.(); roomWatchOff = null;
+  roomWatchOff?.(); roomWatchOff = null; roomMembersOff?.(); roomMembersOff = null; roomMembers = null;
   await leaveRoom(); await backend?.logout(); me = null;
 }
 
