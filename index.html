@@ -117,8 +117,37 @@ aside{width:280px;flex:none;border-radius:24px;padding:22px;display:flex;flex-di
 .stack{display:flex}.stack .av{margin-left:-10px;border:2px solid #121426}.stack .av:first-child{margin-left:0}
 .badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--gold);vertical-align:middle}
 
+/* ---------- Darstellung (eigene Einstellungen) ---------- */
+#msgs{zoom:var(--msg-zoom)}
+body.ui-square .bub{border-radius:6px!important}
+body.ui-round .bub{border-radius:22px!important}
+body.ui-compact .row{margin-top:1px}body.ui-compact .row.first{margin-top:8px}body.ui-compact .bub{padding:5px 10px}
+body.ui-mine-left .row.me{align-self:flex-start;flex-direction:row}
+body.ui-mine-left .row.me.last .bub{border-bottom-right-radius:16px;border-bottom-left-radius:4px}
+body.ui-noav .row .av{display:none!important}
+@media (min-width:861px){body.ui-side-right #chat{flex-direction:row-reverse}body.ui-side-right aside{border-width:0 0 0 1px}}
+body.ui-hide-search #searchBtn,body.ui-hide-panic #panicBtn,body.ui-hide-notif #notifBtn{display:none!important}
+.ui-sec{margin-bottom:18px}.ui-sec h4{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.ui-opts{display:flex;flex-wrap:wrap;gap:6px}
+.ui-opt{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:13px}
+.ui-opt.on{border-color:var(--accent);background:rgba(var(--acc-rgb),.18)}
+.ui-dot{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
+.ui-dot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.ui-order{display:flex;flex-direction:column;gap:6px}
+.ui-order .it{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:14px}
+.ui-order .it span{flex:1}
+.ui-order button{width:32px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--ink)}
+.ui-order button:disabled{opacity:.3}
+.ui-check{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
+.ui-check input{width:18px;height:18px;accent-color:var(--accent)}
+.sb-sec{margin-bottom:16px}
+body.ui-light .newmsg,body.ui-light #mentionPop .mt,body.ui-light .them .bub a,body.ui-light .badge.mod,body.ui-light .dm-item.on .gic{color:var(--accent)}
+body.ui-light .day,body.ui-light .side-btn:hover{background:rgba(0,0,0,.04)}
+body.ui-light #msgs::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15)}
+body.ui-light .me .bub,body.ui-light .me .bub a{color:#fff}
+
 /* ---------- Nachrichten ---------- */
-.newmsg{align-self:center;position:relative;z-index:6;margin:-48px auto 10px;padding:7px 14px;border-radius:999px;border:1px solid rgba(77,124,254,.6);background:var(--panel2,#1a1d24);color:#cfdcff;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+.newmsg{align-self:center;position:relative;z-index:6;margin:-48px auto 10px;padding:7px 14px;border-radius:999px;border:1px solid rgba(var(--acc-rgb),.6);background:var(--panel2,#1a1d24);color:#cfdcff;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
 .newmsg[hidden]{display:none}
 #msgs{flex:1;overflow-y:auto;padding:20px 16px 8px;display:flex;flex-direction:column}
 #msgs::-webkit-scrollbar{width:6px}#msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:9px}
@@ -277,7 +306,7 @@ aside{width:280px;flex:none;border-radius:24px;padding:22px;display:flex;flex-di
 :root{
   --bg:#0e1014; --panel:#15181d; --panel2:#1c2027; --panel3:#252a33; --line:#262b34;
   --ink:#eceff4; --mute:#9aa3b2; --dim:#677080;
-  --accent:#4d7cfe; --accent-2:#3d6cf0;
+  --accent:#4d7cfe; --accent-2:#3d6cf0; --acc-rgb:77,124,254; --msg-zoom:1;
   --blue:var(--accent); --violet:var(--accent); --cyan:#86a8ff;
   --in:var(--panel2); --ok:#3ecf8e; --bad:#f2555a; --gold:#e8b44c;
 }
@@ -292,7 +321,7 @@ body{font-family:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;le
 .logo{width:44px;height:44px;border-radius:12px}
 .logo svg{width:22px;height:22px}
 .field{height:46px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
-.field:focus{border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 3px rgba(77,124,254,.2)}
+.field:focus{border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.2)}
 .btn-main{height:46px;border-radius:10px}
 .btn-main:hover{filter:none}
 .chip{background:rgba(134,168,255,.1);color:#a9c0ff;border-color:rgba(134,168,255,.22)}
@@ -328,10 +357,10 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 .day{background:transparent;border:0;color:var(--dim);font-weight:500}
 .quote{background:rgba(0,0,0,.18);border-left-color:var(--cyan);border-radius:6px}
 .react{background:var(--panel2);border-color:var(--line)}
-.react.mine{background:rgba(77,124,254,.16);border-color:rgba(77,124,254,.5)}
-.unread-line{color:var(--accent)}.unread-line::before,.unread-line::after{background:rgba(77,124,254,.4)}
+.react.mine{background:rgba(var(--acc-rgb),.16);border-color:rgba(var(--acc-rgb),.5)}
+.unread-line{color:var(--accent)}.unread-line::before,.unread-line::after{background:rgba(var(--acc-rgb),.4)}
 .opt{background:rgba(255,255,255,.07)}.opt .bar{background:rgba(255,255,255,.14)}.opt.voted{border-color:#fff;box-shadow:none}
-.them .opt .bar{background:rgba(77,124,254,.22)}.them .opt.voted{border-color:var(--accent)}
+.them .opt .bar{background:rgba(var(--acc-rgb),.22)}.them .opt.voted{border-color:var(--accent)}
 .poll .q{display:flex;align-items:center;gap:8px}.poll .q svg{width:16px;height:16px;flex:none;opacity:.85}
 .empty .ic{background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:16px;width:56px;height:56px}
 .empty .ic svg{width:24px;height:24px}
@@ -351,7 +380,7 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 .btn.ghost-red{background:transparent;border-color:rgba(242,85,90,.35)}
 .tab{border-radius:8px}.tab.on{background:var(--panel2)}
 .emo button{background:var(--panel2);border-color:var(--line);border-radius:10px}
-.emo button.mine{background:rgba(77,124,254,.18);border-color:var(--accent)}
+.emo button.mine{background:rgba(var(--acc-rgb),.18);border-color:var(--accent)}
 .lock-ic{background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:16px;width:56px;height:56px}
 .lock-ic svg{width:24px;height:24px}
 .badge{background:rgba(232,180,76,.12);color:var(--gold)}
@@ -363,23 +392,23 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 .demo{background:rgba(134,168,255,.07);color:#a9c0ff;border-color:rgba(134,168,255,.14)}
 .dm-item{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;margin:0 -8px;border-radius:8px;background:none;border:0;text-align:left;color:var(--ink)}
 .dm-item:hover,.person.pm:hover{background:var(--panel2)}
-.dm-item.on{background:rgba(77,124,254,.14)}
+.dm-item.on{background:rgba(var(--acc-rgb),.14)}
 .dm-item .pv{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-item.unread .pv{color:var(--ink);font-weight:600}
 .udot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
 .person.pm{cursor:pointer;border-radius:8px;padding:6px 8px;margin:0 -8px}
 .gic{width:32px;height:32px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--mute)}
 .gic svg{width:16px;height:16px}
-.dm-item.on .gic{color:#cfdcff;border-color:rgba(77,124,254,.5);background:rgba(77,124,254,.18)}
+.dm-item.on .gic{color:#cfdcff;border-color:rgba(var(--acc-rgb),.5);background:rgba(var(--acc-rgb),.18)}
 @media (min-width:861px){#roomTabs{display:none!important}}
 .dm-head{display:flex;align-items:center;justify-content:space-between}
 .dm-new{height:26px;padding:0 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--mute)}
 .dm-new:hover{color:var(--ink)}
 .rtab .x{margin-left:4px;opacity:.6;font-size:15px;line-height:1}
 #mentionPop{position:fixed;z-index:75;left:50%;top:max(14px,env(safe-area-inset-top));width:min(440px,calc(100vw - 24px));transform:translate(-50%,-150%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.25),opacity .25s;
-  display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;border-radius:14px;background:var(--panel2);border:1px solid rgba(77,124,254,.7);color:var(--ink)}
+  display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;border-radius:14px;background:var(--panel2);border:1px solid rgba(var(--acc-rgb),.7);color:var(--ink)}
 #mentionPop.on{transform:translate(-50%,0);opacity:1;animation:mGlow 1.4s ease-in-out .35s 3}
-@keyframes mGlow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 0 rgba(77,124,254,0)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 3px rgba(77,124,254,.55),0 0 34px 6px rgba(77,124,254,.6)}}
+@keyframes mGlow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 0 rgba(var(--acc-rgb),0)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 3px rgba(var(--acc-rgb),.55),0 0 34px 6px rgba(var(--acc-rgb),.6)}}
 #mentionPop .mt{font-size:13px;font-weight:700;color:#a9c0ff}
 #mentionPop .mx{font-size:14px;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 #mentionPop .acts{display:flex;gap:6px;margin-top:8px}
@@ -388,7 +417,7 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 @media (prefers-reduced-motion:reduce){#mentionPop.on{animation:none}}
 #pinBar.pop{animation:pinPop .5s cubic-bezier(.2,.9,.3,1.3) both,pinGlow 1.2s ease-in-out .3s 3}
 @keyframes pinPop{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
-@keyframes pinGlow{0%,100%{box-shadow:0 0 0 0 rgba(77,124,254,0);background:var(--panel)}50%{box-shadow:0 0 0 2px rgba(77,124,254,.9),0 0 28px 4px rgba(77,124,254,.55);background:rgba(77,124,254,.16)}}
+@keyframes pinGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),0);background:var(--panel)}50%{box-shadow:0 0 0 2px rgba(var(--acc-rgb),.9),0 0 28px 4px rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.16)}}
 #pinBar.pop #pinMain svg{animation:pinWiggle .6s ease-in-out .2s 2}
 @keyframes pinWiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}70%{transform:rotate(14deg)}}
 .badge.adm{margin-left:4px;font-size:9.5px;padding:1px 6px}
@@ -407,17 +436,17 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 #searchIn{height:46px}
 .res{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;color:var(--ink)}
 .res:hover{background:var(--panel2)}.res .meta{font-size:12px;color:var(--dim)}.res .txt{font-size:14px;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.res mark{background:rgba(77,124,254,.35);color:var(--ink);border-radius:3px;padding:0 1px}
+.res mark{background:rgba(var(--acc-rgb),.35);color:var(--ink);border-radius:3px;padding:0 1px}
 #slowInfo{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--mute);padding:6px 12px 0}
 #slowInfo svg{width:14px;height:14px}
 #slowInfo.wait{color:var(--gold)}
 .opt-list{display:grid;gap:6px}
 .opt-list button{height:44px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);text-align:left;padding:0 14px;font-size:14px}
-.opt-list button.on{border-color:var(--accent);background:rgba(77,124,254,.15)}
+.opt-list button.on{border-color:var(--accent);background:rgba(var(--acc-rgb),.15)}
 .mute-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--panel2)}
 .mute-row span{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-right:4px}
 .mute-row span svg{width:16px;height:16px}
-.badge.mod{background:rgba(77,124,254,.15);color:#9db8ff}
+.badge.mod{background:rgba(var(--acc-rgb),.15);color:#9db8ff}
 .pw-wrap{position:relative}
 .pw-wrap .field{padding-right:50px}
 .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--mute);border-radius:8px;display:grid;place-items:center}
@@ -472,6 +501,7 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
     </div>
     <div class="flex flex-col gap-2">
       <button class="side-btn gold" data-act="admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="admLbl">Admin-Menü</span></button>
+      <button class="side-btn" data-act="ui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Darstellung</button>
       <button class="side-btn danger" data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>Abmelden</button>
     </div>
   </aside>
@@ -616,11 +646,21 @@ aside{border-radius:0;border-width:0 1px 0 0;padding:16px 12px;gap:18px}
 </div>
 
 <!-- Dialog: Mitglieder (Handy) -->
+<div id="uiModal" class="modal">
+  <div class="box glass" style="max-height:calc(100dvh - 32px);overflow-y:auto;width:min(520px,calc(100vw - 24px))">
+    <div class="flex items-center justify-between mb-1"><h3 class="text-lg font-bold">Darstellung</h3>
+      <button class="icon-btn" id="uiX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="text-xs mb-4" style="color:var(--mute)">Gilt nur für dich auf diesem Gerät.</p>
+    <div id="uiBody"></div>
+    <button class="btn sm" id="uiReset" type="button" style="margin-top:4px">Alles zurücksetzen</button>
+  </div>
+</div>
 <div id="peopleModal" class="modal">
   <div class="box glass" style="max-height:calc(100dvh - 32px);overflow-y:auto">
     <div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold">Mitglieder</h3>
       <button class="icon-btn" id="peopleX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <button class="side-btn mb-4" data-act="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Mein Profil &amp; Passwort</button>
+    <button class="side-btn mb-4" data-act="ui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/></svg>Darstellung anpassen</button>
     <div id="peopleM"></div>
   </div>
 </div>
@@ -1272,12 +1312,14 @@ function renderPeople() {
   const grpHtml = grp.length ? `<div class="label">Gruppen</div>` + grp.map((x) => {
     const unread = x.id !== room && (roomLast[x.id] || 0) > dmReadAt(x.id);
     return `<button class="dm-item ${x.id === room ? "on" : ""} ${unread ? "unread" : ""}" data-room="${x.id}" type="button"><span class="gic">${x.svg}</span><div class="flex-1" style="min-width:0"><div class="text-sm font-semibold truncate">${esc(x.label)}</div><div class="pv">${unread ? "Neue Nachrichten" : "Gruppenchat"}</div></div>${unread ? '<span class="udot"></span>' : ""}</button>`;
-  }).join("") + `<div style="height:14px"></div>` : "";
-  const dmHtml = grpHtml + `<div class="dm-head label"><span>Private Nachrichten</span><button class="dm-new" data-dmnew type="button">+ Neu</button></div>` + (dmList.length ? dmList.map((d) => {
+  }).join("") : "";
+  const dmHtml = `<div class="dm-head label"><span>Private Nachrichten</span><button class="dm-new" data-dmnew type="button">+ Neu</button></div>` + (dmList.length ? dmList.map((d) => {
     const unread = d.from !== me.id && (d.last || 0) > dmReadAt(d.id) && d.id !== room;
     return `<button class="dm-item ${d.id === room ? "on" : ""} ${unread ? "unread" : ""}" data-dm="${esc(d.with)}" type="button">${avatar(nameOf(d.with), "sm", false, d.with)}<div class="flex-1" style="min-width:0"><div class="text-sm font-semibold truncate">${esc(nameOf(d.with))}</div><div class="pv">${d.from === me.id ? "Du: " : ""}${esc(d.preview || "")}</div></div>${unread ? '<span class="udot"></span>' : ""}</button>`;
   }).join("") : `<div class="text-xs mb-2" style="color:var(--dim)">Tippe unten auf eine Person, um ihr privat zu schreiben.</div>`);
-  const html = dmHtml + `<div class="label" style="margin-top:16px">${isDM(room) ? "In dieser Unterhaltung" : "Online"} · ${on.length}</div>${on.map(row).join("")}${off.length && !isDM(room) ? `<div class="label" style="margin-top:16px">Offline · ${off.length}</div>${off.map(row).join("")}` : ""}`;
+  const peopleHtml = `<div class="label">${isDM(room) ? "In dieser Unterhaltung" : "Online"} · ${on.length}</div>${on.map(row).join("")}${off.length && !isDM(room) ? `<div class="label" style="margin-top:16px">Offline · ${off.length}</div>${off.map(row).join("")}` : ""}`;
+  const parts = { groups: grpHtml, dms: dmHtml, people: peopleHtml };
+  const html = uiCfg.order.map((k) => (parts[k] ? `<div class="sb-sec">${parts[k]}</div>` : "")).join("");
   $("people").innerHTML = html; $("peopleM").innerHTML = html;
   const others = on.filter((u) => u.id !== me.id);
   $("headAvatars").innerHTML = on.slice(0, 4).map((u) => avatar(u.name, "sm", true, u.id)).join("");
@@ -1978,7 +2020,7 @@ async function checkIdle() {
 setInterval(checkIdle, 30e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
 
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wasOpen = !!document.querySelector(".modal.on, #lightbox.on"); $("confirmModal").classList.remove("on"); $("peopleModal").classList.remove("on"); $("profileModal").classList.remove("on"); $("pollModal").classList.remove("on"); $("pinsModal").classList.remove("on"); $("dmModal").classList.remove("on"); $("searchModal").classList.remove("on"); $("slowModal").classList.remove("on"); closeMenu(); closeLb(); closeAdmin(); if (ctx && !wasOpen) setCtx(null); $("mentionBox").hidden = true; } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wasOpen = !!document.querySelector(".modal.on, #lightbox.on"); $("confirmModal").classList.remove("on"); $("peopleModal").classList.remove("on"); $("uiModal").classList.remove("on"); $("profileModal").classList.remove("on"); $("pollModal").classList.remove("on"); $("pinsModal").classList.remove("on"); $("dmModal").classList.remove("on"); $("searchModal").classList.remove("on"); $("slowModal").classList.remove("on"); closeMenu(); closeLb(); closeAdmin(); if (ctx && !wasOpen) setCtx(null); $("mentionBox").hidden = true; } });
 
 $("newBtn").addEventListener("click", () => { const b = $("msgs"); b.scrollTo({ top: b.scrollHeight, behavior: "smooth" }); $("newBtn").hidden = true; });
 $("msgs").addEventListener("scroll", () => { const b = $("msgs"); if (b.scrollHeight - b.scrollTop - b.clientHeight < 150) $("newBtn").hidden = true; }, { passive: true });
@@ -1995,6 +2037,73 @@ function deleteDmChat() {
     } catch (e) { toast("Löschen ging nicht: " + (e?.message || e)); }
   });
 }
+
+// =====================================================================
+//  DARSTELLUNG – jeder kann sich das Aussehen selbst einstellen (nur auf diesem Gerät)
+// =====================================================================
+const UI_DEFAULT = { accent: "blau", theme: "dunkel", size: "normal", shape: "normal", density: "normal", mine: "rechts", side: "links", avatars: true, order: ["groups", "dms", "people"], btns: { search: true, panic: true, notif: true } };
+const ACCENTS = { blau: ["#4d7cfe", "#3d6cf0", "77,124,254"], lila: ["#8b5cf6", "#7c4ee8", "139,92,246"], gruen: ["#22a06b", "#1b8a5b", "34,160,107"], orange: ["#f08c2e", "#d97a1f", "240,140,46"], rot: ["#e5484d", "#cc3a3f", "229,72,77"], pink: ["#e0499b", "#c93c88", "224,73,155"], tuerkis: ["#14a8b8", "#0f93a2", "20,168,184"] };
+const THEMES = {
+  dunkel: { bg: "#0e1014", panel: "#15181d", panel2: "#1c2027", panel3: "#252a33", line: "#262b34", ink: "#eceff4", mute: "#9aa3b2", dim: "#677080" },
+  schwarz: { bg: "#000000", panel: "#0a0a0b", panel2: "#151517", panel3: "#1f1f22", line: "#1f1f23", ink: "#f2f2f4", mute: "#9a9aa3", dim: "#66666e" },
+  nacht: { bg: "#0b1220", panel: "#101a2c", panel2: "#172338", panel3: "#1f2d46", line: "#1f2c44", ink: "#e8eefb", mute: "#97a6c2", dim: "#64738f" },
+  hell: { bg: "#eef0f4", panel: "#ffffff", panel2: "#f1f3f7", panel3: "#e4e8ef", line: "#dde1e8", ink: "#14171c", mute: "#5b6372", dim: "#8a92a0" },
+};
+const SIZES = { klein: 0.9, normal: 1, gross: 1.12, riesig: 1.25 };
+const ORDER_NAMES = { groups: "Gruppen", dms: "Private Nachrichten", people: "Leute (Online/Offline)" };
+let uiCfg = (() => { try { const c = JSON.parse(store.get("nc-ui") || "{}"); return { ...UI_DEFAULT, ...c, btns: { ...UI_DEFAULT.btns, ...(c.btns || {}) }, order: Array.isArray(c.order) && c.order.length === 3 ? c.order : UI_DEFAULT.order }; } catch { return { ...UI_DEFAULT }; } })();
+function applyUi() {
+  const st = document.documentElement.style, a = ACCENTS[uiCfg.accent] || ACCENTS.blau, t = THEMES[uiCfg.theme] || THEMES.dunkel;
+  st.setProperty("--accent", a[0]); st.setProperty("--accent-2", a[1]); st.setProperty("--acc-rgb", a[2]);
+  st.setProperty("--cyan", uiCfg.theme === "hell" ? a[0] : "");
+  Object.entries(t).forEach(([k, v]) => st.setProperty("--" + k, v));
+  st.setProperty("--in", t.panel2); st.setProperty("--msg-zoom", SIZES[uiCfg.size] || 1);
+  const b = document.body.classList;
+  b.toggle("ui-light", uiCfg.theme === "hell");
+  b.toggle("ui-square", uiCfg.shape === "eckig"); b.toggle("ui-round", uiCfg.shape === "rund");
+  b.toggle("ui-compact", uiCfg.density === "kompakt"); b.toggle("ui-mine-left", uiCfg.mine === "links");
+  b.toggle("ui-side-right", uiCfg.side === "rechts"); b.toggle("ui-noav", !uiCfg.avatars);
+  ["search", "panic", "notif"].forEach((k) => b.toggle("ui-hide-" + k, !uiCfg.btns[k]));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
+}
+function saveUi() { store.set("nc-ui", JSON.stringify(uiCfg)); applyUi(); renderUi(); if (me) renderPeople(); }
+const uiOpts = (key, opts) => `<div class="ui-opts">${opts.map(([v, l]) => `<button class="ui-opt ${uiCfg[key] === v ? "on" : ""}" data-ui="${key}" data-v="${v}" type="button">${l}</button>`).join("")}</div>`;
+function renderUi() {
+  if (!$("uiModal").classList.contains("on")) return;
+  $("uiBody").innerHTML = `
+    <div class="ui-sec"><h4>Farbe</h4><div class="ui-opts">${Object.entries(ACCENTS).map(([k, a]) => `<button class="ui-dot ${uiCfg.accent === k ? "on" : ""}" style="background:${a[0]}" data-ui="accent" data-v="${k}" title="${k}" type="button"></button>`).join("")}</div></div>
+    <div class="ui-sec"><h4>Hintergrund</h4>${uiOpts("theme", [["dunkel", "Dunkel"], ["schwarz", "Schwarz"], ["nacht", "Nachtblau"], ["hell", "Hell"]])}</div>
+    <div class="ui-sec"><h4>Schriftgröße der Nachrichten</h4>${uiOpts("size", [["klein", "Klein"], ["normal", "Normal"], ["gross", "Groß"], ["riesig", "Sehr groß"]])}</div>
+    <div class="ui-sec"><h4>Form der Sprechblasen</h4>${uiOpts("shape", [["eckig", "Eckig"], ["normal", "Normal"], ["rund", "Rund"]])}</div>
+    <div class="ui-sec"><h4>Abstand</h4>${uiOpts("density", [["normal", "Normal"], ["kompakt", "Kompakt"]])}</div>
+    <div class="ui-sec"><h4>Eigene Nachrichten</h4>${uiOpts("mine", [["rechts", "Rechts"], ["links", "Links"]])}</div>
+    <div class="ui-sec"><h4>Seitenleiste (PC/iPad quer)</h4>${uiOpts("side", [["links", "Links"], ["rechts", "Rechts"]])}</div>
+    <div class="ui-sec"><h4>Reihenfolge in der Seitenleiste</h4><div class="ui-order">${uiCfg.order.map((k, i) => `<div class="it"><span>${ORDER_NAMES[k]}</span><button data-up="${i}" type="button" ${i === 0 ? "disabled" : ""} aria-label="nach oben">▲</button><button data-down="${i}" type="button" ${i === uiCfg.order.length - 1 ? "disabled" : ""} aria-label="nach unten">▼</button></div>`).join("")}</div></div>
+    <div class="ui-sec"><h4>Anzeigen</h4>
+      <label class="ui-check"><input type="checkbox" data-chk="avatars" ${uiCfg.avatars ? "checked" : ""}/> Profilbilder neben Nachrichten</label>
+      <label class="ui-check"><input type="checkbox" data-btn="search" ${uiCfg.btns.search ? "checked" : ""}/> Knopf „Suchen“ oben</label>
+      <label class="ui-check"><input type="checkbox" data-btn="panic" ${uiCfg.btns.panic ? "checked" : ""}/> Knopf „Schnell verstecken“ oben (2× Esc geht immer)</label>
+      <label class="ui-check"><input type="checkbox" data-btn="notif" ${uiCfg.btns.notif ? "checked" : ""}/> Knopf „Benachrichtigungen“ oben</label>
+    </div>`;
+}
+$$('[data-act="ui"]').forEach((b) => b.addEventListener("click", () => { $("peopleModal").classList.remove("on"); $("uiModal").classList.add("on"); renderUi(); }));
+$("uiX").addEventListener("click", () => $("uiModal").classList.remove("on"));
+$("uiModal").addEventListener("click", (e) => { if (e.target.id === "uiModal") $("uiModal").classList.remove("on"); });
+$("uiBody").addEventListener("click", (e) => {
+  const o = e.target.closest("[data-ui]"), up = e.target.closest("[data-up]"), dn = e.target.closest("[data-down]");
+  if (o) { uiCfg[o.dataset.ui] = o.dataset.v; return saveUi(); }
+  const swap = (i, j) => { const l = [...uiCfg.order]; [l[i], l[j]] = [l[j], l[i]]; uiCfg.order = l; saveUi(); };
+  if (up) swap(+up.dataset.up, +up.dataset.up - 1);
+  if (dn) swap(+dn.dataset.down, +dn.dataset.down + 1);
+});
+$("uiBody").addEventListener("change", (e) => {
+  const c = e.target.closest("[data-chk]"), btn = e.target.closest("[data-btn]");
+  if (c) uiCfg[c.dataset.chk] = c.checked;
+  if (btn) uiCfg.btns = { ...uiCfg.btns, [btn.dataset.btn]: btn.checked };
+  saveUi();
+});
+$("uiReset").addEventListener("click", () => { uiCfg = JSON.parse(JSON.stringify(UI_DEFAULT)); saveUi(); toast("Darstellung zurückgesetzt"); });
+applyUi();
 
 // =====================================================================
 //  ADMIN-MENÜ
