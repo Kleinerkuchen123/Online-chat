@@ -1277,9 +1277,9 @@ const tickOf = (m) => {
   if (!me || m.uid !== me.id || m.pending) return "";
   const n = readersOf(m).length, read = n > 0;
   const title = read ? (isDM(room) ? "Gelesen" : `Gelesen von ${n}`) : "Gesendet";
-  return `<span class="tick ${read ? "read" : ""}" title="${title}"><svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 8-9"/>${read ? '<path d="M10.5 12.5l8-9"/><path d="M8.6 10.6l1.9 1.9"/>' : ""}</svg></span>`;
+  return `<span class="tick ${read ? "read" : ""}" data-k="${read ? n : 0}" title="${title}"><svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 8-9"/>${read ? '<path d="M10.5 12.5l8-9"/><path d="M8.6 10.6l1.9 1.9"/>' : ""}</svg></span>`;
 };
-const sigOf = (m) => JSON.stringify([tickOf(m), m.text, m.edited, m.reactions, m.votes, m.replyTo, (avatars[m.uid] || "").length, profiles[m.uid]?.color]);
+const sigOf = (m) => JSON.stringify([m.text, m.edited, m.reactions, m.votes, m.replyTo, (avatars[m.uid] || "").length, profiles[m.uid]?.color]);
 const nameById = (id) => (id === me?.id ? me.name : (roster.find((u) => u.id === id) || presence.find((u) => u.id === id) || {}).name || "?");
 const knownNames = () => [...new Set([...roster.map((u) => u.name), ...presence.map((u) => u.name)])];
 const mentionsMe = (m) => !!me && (m.text || "").split(/\s+/).some((w) => w.startsWith("@") && slugify(w.slice(1)) === slugify(me.name));
@@ -1355,7 +1355,17 @@ function renderMessages(list) {
   // geänderte Nachrichten (bearbeitet, Reaktion, Stimme) neu zeichnen
   for (let i = 0; i < rendered.length; i++) {
     const m = list[i], sg = sigOf(m);
-    if (sigs[m.id] !== sg) { const el = box.querySelector(`.row[data-id="${CSS.escape(m.id)}"]`); if (el) el.innerHTML = rowInner(m, el.dataset.first === "1"); sigs[m.id] = sg; }
+    if (sigs[m.id] !== sg) {
+      const el = box.querySelector(`.row[data-id="${CSS.escape(m.id)}"]`);
+      if (el) {
+        // Höhe festhalten, bis Bilder neu geladen sind – sonst springt der Chat beim Hochscrollen
+        const hgt = el.offsetHeight; if (el.querySelector("img")) el.style.minHeight = hgt + "px";
+        el.innerHTML = rowInner(m, el.dataset.first === "1");
+        const imgs = [...el.querySelectorAll("img")].filter((i) => !i.complete);
+        if (!imgs.length) el.style.minHeight = ""; else Promise.all(imgs.map((i) => new Promise((ok) => { i.onload = i.onerror = ok; }))).then(() => { el.style.minHeight = ""; });
+      }
+      sigs[m.id] = sg;
+    }
   }
   const initial = rendered.length === 0, fresh = list.slice(rendered.length);
   if (initial && list.length >= msgLimit) box.insertAdjacentHTML("afterbegin", `<button class="older" id="olderBtn" type="button">Ältere Nachrichten laden</button>`);
@@ -1382,6 +1392,13 @@ function renderMessages(list) {
     box.appendChild(row);
   });
   rendered = list.map((m) => m.id);
+  // Gelesen-Haken direkt austauschen (ohne die ganze Nachricht neu zu bauen)
+  list.forEach((m) => {
+    if (m.uid !== me.id) return;
+    const el = box.querySelector(`.row[data-id="${CSS.escape(m.id)}"] .time`); if (!el) return;
+    const want = tickOf(m), cur = el.querySelector(".tick"), k = (want.match(/data-k="(\d+)"/) || [])[1];
+    if ((cur?.dataset.k ?? null) !== (k ?? null)) { cur?.remove(); if (want) el.insertAdjacentHTML("beforeend", want); }
+  });
   if (keepScroll && initial) {
     const k = keepScroll; keepScroll = null;
     requestAnimationFrame(() => { box.scrollTop = box.scrollHeight - k.h + k.top; });
