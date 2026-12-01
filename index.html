@@ -965,6 +965,7 @@ async function firebaseBackend() {
     setLimit: (n) => subMsgs?.(n),
     async fetchAll() { const s = await D.get(r(`${RP()}/messages`)), l = []; s.forEach((c) => { l.push({ id: c.key, ...c.val() }); }); return l; },
     pin: (id, m, on) => (on ? D.set(r(`${RP()}/pins/${id}`), { by: user.id, byName: user.name, at: D.serverTimestamp(), name: m.name || "?", text: preview(m).slice(0, 200), time: m.time || 0 }) : D.remove(r(`${RP()}/pins/${id}`))),
+    getRead: async () => Number((await D.get(r(`${RP()}/read/${user.id}`))).val()) || 0,
     setRead: (t) => D.set(r(`${RP()}/read/${user.id}`), t).catch(() => {}),
     setSlow: (sec, dm = isDM(room)) => { const p = dm ? "dmSettings/slow" : `${RP()}/settings/slow`; return sec ? D.set(r(p), sec) : D.remove(r(p)); },
     getDmSlow: async () => Number((await D.get(r("dmSettings/slow"))).val()) || 0,
@@ -1267,7 +1268,8 @@ function demoBackend() {
 // =====================================================================
 // ---- Bausteine für Nachrichten ----
 const REACTS = [["like", "👍"], ["lol", "😂"], ["love", "❤️"], ["wow", "😮"], ["fire", "🔥"]];
-let sigs = {}, lastRead = 0;
+let sigs = {}, lastRead = 0, stickLine = false;
+["wheel", "touchstart", "keydown"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest?.("#msgs") || ev === "keydown") stickLine = false; }, { passive: true }));
 // Gelesen-Haken: ✓ = gesendet, ✓✓ blau = gelesen (privat: vom anderen, Gruppe: von mindestens einer Person)
 let readMap = {}, sentRead = 0;
 const readersOf = (m) => Object.entries(readMap).filter(([u, t]) => u !== me.id && Number(t) >= (m.time || 0)).map(([u]) => u);
@@ -1392,8 +1394,14 @@ function renderMessages(list) {
     if (incoming.some((m) => m.uid !== me.id)) $("newBtn").hidden = false;
   } else if (fresh.length && (!hadRows || nearBottom || incoming.some((m) => m.uid === me.id))) {
     const line = !hadRows && initial && $("unreadLine");
-    const scroll = () => { if (line) line.scrollIntoView({ block: "center" }); else box.scrollTop = box.scrollHeight; };
+    // gibt es ungelesene Nachrichten, direkt dorthin springen (Linie "Neue Nachrichten" oben)
+    const scroll = () => { if (line) box.scrollTop += line.getBoundingClientRect().top - box.getBoundingClientRect().top - 12; else box.scrollTop = box.scrollHeight; };
     requestAnimationFrame(scroll);
+    if (line) {
+      stickLine = true; setTimeout(() => { stickLine = false; }, 5000);
+      // Bilder weiter oben laden später nach und verschieben alles – dann nochmal zur Linie springen
+      box.querySelectorAll("img").forEach((img) => { if (!img.complete) img.addEventListener("load", () => { if (stickLine) scroll(); }, { once: true }); });
+    }
     // Bilder laden später nach – nur nachrutschen, wenn man noch unten ist
     if (!line) box.querySelectorAll("img").forEach((img) => { if (!img.complete) img.addEventListener("load", () => { if (box.scrollHeight - box.scrollTop - box.clientHeight < 400) scroll(); }, { once: true }); });
     $("newBtn").hidden = true;
@@ -1573,6 +1581,10 @@ async function openRoom(id) {
   msgLimit = 150; keepScroll = null; pendingJump = null; pins = {}; pinsReady = false; pinTop = undefined; $("pinBar").classList.remove("pop"); slowSecs = 0; slowUntil = 0; searchCache = null; renderPins(); renderSlow();
   setCtx(null); clearImage(); renderTyping([]); showLock(false);
   lastRead = Number(store.get(`nc-read-${me.id}-${room}`)) || (DEMO && room === "glashuetten" ? Date.now() - 22.5 * 60e3 : 0);
+  // bis wohin man gelesen hat, steht auch online – so klappt es auch auf einem anderen Gerät
+  const srvRead = await (backend.getRead?.() || Promise.resolve(0)).catch(() => 0);
+  if (token !== roomToken) return;
+  if (srvRead > lastRead) lastRead = srvRead;
   roomMembersOff?.(); roomMembersOff = null; roomMembers = null;
   if (!isDM(room)) { const rid = room; roomMembersOff = backend.watchMembers(rid, (m) => { if (room !== rid) return; roomMembers = m; renderPeople(); }); }
   renderRoomTabs(); renderPeople();
