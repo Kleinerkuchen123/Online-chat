@@ -141,6 +141,8 @@ body.ui-hide-search #searchBtn,body.ui-hide-panic #panicBtn,body.ui-hide-notif #
 .ui-check{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
 .ui-check input{width:18px;height:18px;accent-color:var(--accent)}
 .sb-sec{margin-bottom:16px}
+.grp-list{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+.grp-pick{gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}.grp-pick:hover{background:rgba(127,127,127,.08)}
 body.ui-light .newmsg,body.ui-light #mentionPop .mt,body.ui-light .them .bub a,body.ui-light .badge.mod,body.ui-light .dm-item.on .gic{color:var(--accent)}
 body.ui-light .day,body.ui-light .side-btn:hover{background:rgba(0,0,0,.04)}
 body.ui-light #msgs::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15)}
@@ -520,6 +522,7 @@ body:not(.ui-tabs) #roomTabs{display:none!important}
         <div id="headSub" class="text-xs truncate" style="color:var(--mute)"></div>
       </div>
       <button class="icon-btn" id="searchBtn" aria-label="Suchen" title="Nachrichten suchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="icon-btn" id="grpBtn" aria-label="Gruppe verwalten" title="Gruppe verwalten" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="icon-btn" id="slowBtn" aria-label="Langsam-Modus" title="Langsam-Modus" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
       <button class="icon-btn panic" id="panicBtn" aria-label="Schnell verstecken" title="Schnell verstecken (oder 2× Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5.1-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
       <button class="icon-btn" id="notifBtn" aria-label="Benachrichtigungen" title="Benachrichtigungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path id="notifSlash" d="M3 3l18 18"/></svg></button>
@@ -705,6 +708,13 @@ body:not(.ui-tabs) #roomTabs{display:none!important}
 </div>
 
 <!-- Dialog: Neue private Nachricht -->
+<div id="grpModal" class="modal">
+  <div class="box glass" style="max-width:440px;max-height:calc(100dvh - 32px);overflow-y:auto">
+    <div class="flex items-center justify-between mb-2"><h3 class="text-lg font-bold" id="grpTitle">Neue Gruppe</h3><button class="btn" id="grpX" type="button">Schließen</button></div>
+    <p class="text-sm mb-3" style="color:var(--mute)">Eine Gruppe sehen nur ihre Mitglieder – und Admins, damit sie Unpassendes löschen können.</p>
+    <div id="grpBody"></div>
+  </div>
+</div>
 <div id="dmModal" class="modal">
   <div class="box glass" style="max-width:420px">
     <div class="flex items-center justify-between mb-2"><h3 class="text-lg font-bold">Private Nachricht an …</h3><button class="btn" id="dmX">Schließen</button></div>
@@ -799,10 +809,15 @@ const ROOMS = [
   { id: "glashuetten", label: "Glashütten", icon: "", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>', protect: true }
 ];
 const isDM = (id) => typeof id === "string" && id.startsWith("dm_");
+const isGrp = (id) => typeof id === "string" && id.startsWith("grp_"); // eigene Gruppen
+const isConv = (id) => isDM(id) || isGrp(id);
+const GRP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg>';
+let groupList = [], grpFirst = true; // meine eigenen Gruppen
+const grpOf = (id) => groupList.find((g) => g.id === id);
 const convId = (a, b) => "dm_" + [a, b].sort().join("_");
 const dmOther = (id) => (isDM(id) && me ? id.slice(3).split("_").find((x) => x !== me.id) || me.id : null);
 const nameOf = (uid) => (uid === me?.id ? me.name : (roster.find((u) => u.id === uid) || {}).name || "Unbekannt");
-const roomInfo = (id) => (isDM(id) ? { id, label: nameOf(dmOther(id)), icon: "", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>', dm: true } : ROOMS.find((x) => x.id === id) || ROOMS[0]);
+const roomInfo = (id) => (isGrp(id) ? { id, label: grpOf(id)?.name || "Gruppe", icon: "", svg: GRP_SVG } : isDM(id) ? { id, label: nameOf(dmOther(id)), icon: "", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>', dm: true } : ROOMS.find((x) => x.id === id) || ROOMS[0]);
 let roomLast = {}, roomWatchOff = null; // letzte Nachricht pro Gruppe (für den blauen Punkt)
 let dmList = [], dmSeen = {}; // private Unterhaltungen (Liste) und was schon gemeldet wurde
 let roomAccess = {};  // Räume, für die ich freigeschaltet bin
@@ -861,7 +876,7 @@ async function firebaseBackend() {
   const auth2 = U.getAuth(A.initializeApp(CFG, "helper")); // zum Anlegen neuer Benutzer, ohne dass der Admin abgemeldet wird
   const r = (p) => D.ref(db, p);
   let offs = [], user = null, pres = null, typ = null, msgOff = null, subMsgs = null;
-  const RP = () => (isDM(room) ? `dms/${room}` : `rooms/${room}`); // Pfad des aktuellen Raums bzw. der privaten Unterhaltung
+  const RP = () => (isDM(room) ? `dms/${room}` : isGrp(room) ? `groups/${room}` : `rooms/${room}`); // Pfad des aktuellen Raums bzw. der privaten Unterhaltung
   const logEntry = (m, mode) => {
     const e = { room, msgId: m.id, uid: m.uid || "", name: m.name || "?", text: m.text || "", time: m.time || 0, by: user.id, byName: user.name, at: D.serverTimestamp(), mode };
     if (isImg(m.image)) e.image = m.image;
@@ -907,6 +922,7 @@ async function firebaseBackend() {
     join(h) {
       const b = RP();
       offs.push(D.onValue(r(`dmIndex/${user.id}`), (s) => h.dms(Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v }))), () => {}));
+      offs.push(D.onValue(r(`groupIndex/${user.id}`), (s) => h.groups?.(Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v }))), () => h.groups?.([])));
       pres = r(`${b}/online/${user.id}`); typ = r(`${b}/typing/${user.id}`);
       const fail = (e) => (/permission/i.test(`${e?.code} ${e?.message}`) ? h.locked() : h.error(authErr(e)));
       ROOMS.filter((x) => x.protect).forEach((x) => offs.push(D.onValue(r(`members/${x.id}/${user.id}`), (s) => h.access(x.id, s.val() === true), () => h.access(x.id, false))));
@@ -943,7 +959,34 @@ async function firebaseBackend() {
       if (user.admin) return true;
       try { return (await D.get(r(`members/${roomId}/${user.id}`))).val() === true; } catch { return false; }
     },
-    watchMembers: (roomId, cb) => D.onValue(r(`members/${roomId}`), (s) => cb(s.val() || {}), () => cb(null)),
+    watchMembers: (roomId, cb) => D.onValue(r(isGrp(roomId) ? `groups/${roomId}/members` : `members/${roomId}`), (s) => cb(s.val() || {}), () => cb(null)),
+    // ---- eigene Gruppen ----
+    async createGroup(name, uids) {
+      const id = "grp_" + D.push(r("groups")).key, members = Object.fromEntries([user.id, ...uids].map((u) => [u, true]));
+      await D.set(r(`groups/${id}`), { info: { name, owner: user.id, created: D.serverTimestamp() }, members });
+      const up = {}; Object.keys(members).forEach((u) => { up[`${u}/${id}`] = { name, owner: user.id, last: D.serverTimestamp(), from: user.id, fromName: user.name, preview: `${user.name} hat die Gruppe erstellt` }; });
+      await D.update(r("groupIndex"), up);
+      return id;
+    },
+    async updateGroup(id, name, add, remove, all) {
+      if (name) await D.set(r(`groups/${id}/info/name`), name);
+      const up = {};
+      add.forEach((u) => { up[`groups/${id}/members/${u}`] = true; });
+      if (add.length) await D.update(r(), up);
+      const idx = {};
+      all.filter((u) => !remove.includes(u)).forEach((u) => { idx[`${u}/${id}/name`] = name; idx[`${u}/${id}/owner`] = user.id; });
+      add.forEach((u) => { idx[`${u}/${id}`] = { name, owner: user.id, last: D.serverTimestamp(), from: user.id, fromName: user.name, preview: `${user.name} hat dich hinzugefügt` }; });
+      remove.forEach((u) => { idx[`${u}/${id}`] = null; });
+      if (Object.keys(idx).length) await D.update(r("groupIndex"), idx);
+      for (const u of remove) await D.remove(r(`groups/${id}/members/${u}`));
+    },
+    async leaveGroup(id) { await D.remove(r(`groupIndex/${user.id}/${id}`)); await D.remove(r(`groups/${id}/members/${user.id}`)); },
+    async deleteGroup(id) {
+      const mem = Object.keys((await D.get(r(`groups/${id}/members`))).val() || {}), idx = {};
+      mem.forEach((u) => { idx[`${u}/${id}`] = null; });
+      await D.update(r("groupIndex"), idx).catch(() => {});
+      await D.remove(r(`groups/${id}`));
+    },
     setMember: (roomId, uid, on) => (on ? D.set(r(`members/${roomId}/${uid}`), true) : D.remove(r(`members/${roomId}/${uid}`))),
     async send(msg) {
       // Nachricht + "zuletzt geschrieben" (für den Langsam-Modus) in einem Schritt speichern
@@ -959,13 +1002,20 @@ async function firebaseBackend() {
           return;
         }
         await D.update(r(`${RP()}`), { [`messages/${key}`]: data, [`lastPost/${user.id}`]: D.serverTimestamp() });
+        if (isGrp(room)) {
+          // Eintrag in der Gruppen-Liste bei allen Mitgliedern
+          const g = grpOf(room) || {}, up = {};
+          Object.keys(roomMembers || { [user.id]: true }).forEach((u) => { up[`${u}/${room}`] = { name: g.name || "Gruppe", owner: g.owner || "", last: D.serverTimestamp(), from: user.id, fromName: user.name, preview: preview(msg).slice(0, 80) }; });
+          await D.update(r("groupIndex"), up).catch(() => {});
+          return;
+        }
       } catch (e) { throw new Error(/permission/i.test(e?.message) && slowSecs ? "Langsam-Modus – bitte kurz warten" : e.message); }
       D.set(r(`roomIndex/${room}`), { last: D.serverTimestamp() }).catch(() => {});
     },
     // Löschen mit Protokoll: vorher eine Kopie in "deletedLog" ablegen (nur für Admins lesbar)
     async del(id) {
       const snap = await D.get(r(`${RP()}/messages/${id}`));
-      if (snap.exists() && !isDM(room)) await D.push(r("deletedLog"), logEntry({ id, ...snap.val() }, "einzeln")).catch(() => {});
+      if (snap.exists() && !isConv(room)) await D.push(r("deletedLog"), logEntry({ id, ...snap.val() }, "einzeln")).catch(() => {});
       await D.remove(r(`${RP()}/messages/${id}`));
     },
     edit: (id, text) => D.update(r(`${RP()}/messages/${id}`), { text, edited: true }),
@@ -984,6 +1034,7 @@ async function firebaseBackend() {
     },
     // ganzen privaten Chat löschen (für beide) – Kopie landet im Protokoll für Admins/Mods
     async deleteDm(conv) {
+      if (isGrp(conv)) return this.deleteGroup(conv);
       const snap = await D.get(r(`dms/${conv}/messages`)), up = {};
       snap.forEach((c) => { up[`deletedLog/${D.push(r("deletedLog")).key}`] = { ...logEntry({ id: c.key, ...c.val() }, "chat"), room: conv }; });
       if (Object.keys(up).length) await D.update(r(), up).catch(() => {});
@@ -997,17 +1048,27 @@ async function firebaseBackend() {
     async adminDms() {
       const s = await D.get(r("dms")), l = [];
       s.forEach((c) => { const msgs = []; c.child("messages").forEach((m) => { msgs.push({ id: m.key, ...m.val() }); }); l.push({ id: c.key, msgs }); });
+      if (user.admin) { // Gruppen sehen nur Admins (Mods nur, wenn sie selbst drin sind)
+        const g = await D.get(r("groups")).catch(() => null);
+        g?.forEach((c) => { const msgs = []; c.child("messages").forEach((m) => { msgs.push({ id: m.key, ...m.val() }); }); l.push({ id: c.key, msgs, name: c.child("info/name").val() || "Gruppe", owner: c.child("info/owner").val() || "", members: c.child("members").val() || {} }); });
+      }
       return l;
     },
-    async adminSendDm(conv, text) {
-      const key = D.push(r(`dms/${conv}/messages`)).key;
+    async adminSendDm(conv, text, info) {
+      const P = isGrp(conv) ? "groups" : "dms", key = D.push(r(`${P}/${conv}/messages`)).key;
       const tag = me.admin ? { admin: true } : { mod: true };
-      await D.set(r(`dms/${conv}/messages/${key}`), { text, uid: user.id, name: user.name, ...tag, time: D.serverTimestamp() });
+      await D.set(r(`${P}/${conv}/messages/${key}`), { text, uid: user.id, name: user.name, ...tag, time: D.serverTimestamp() });
+      if (isGrp(conv)) {
+        const up = {}; Object.keys(info?.members || {}).forEach((u) => { up[`${u}/${conv}`] = { name: info.name, owner: info.owner, last: D.serverTimestamp(), from: user.id, fromName: user.name, preview: ("Admin: " + text).slice(0, 80) }; });
+        await D.update(r("groupIndex"), up).catch(() => {});
+        return { id: key, text, uid: user.id, name: user.name, ...tag, time: Date.now() };
+      }
       const [a, b] = conv.slice(3).split("_"), entry = (w) => ({ with: w, last: D.serverTimestamp(), from: user.id, preview: ((me.admin ? "Admin: " : "Mod: ") + text).slice(0, 80) });
       await D.update(r("dmIndex"), { [`${a}/${conv}`]: entry(b), [`${b}/${conv}`]: entry(a) }).catch(() => {});
       return { id: key, text, uid: user.id, name: user.name, ...tag, time: Date.now() };
     },
     async adminDelDm(conv, m) {
+      if (isGrp(conv)) return D.remove(r(`groups/${conv}/messages/${m.id}`)); // Gruppen nicht ins Protokoll (das sehen auch Mods)
       await D.push(r("deletedLog"), { ...logEntry(m, "privat"), room: conv }).catch(() => {});
       await D.remove(r(`dms/${conv}/messages/${m.id}`));
     },
@@ -1055,6 +1116,9 @@ function demoBackend() {
   const emitRooms = () => rCbs.forEach((cb) => cb(Object.keys(rooms).map((id) => ({ id, last: rooms[id].at(-1)?.time || Date.now() }))));
   const emit = () => { h?.messages((rooms[room] || []).slice(-msgLimit)); emitRooms(); };
   let demoDms = {}, dmCbs = [];
+  const demoGroups = {}, demoGrpIdx = {};
+  const emitGroups = () => h?.groups?.(Object.entries(demoGrpIdx[me.id] || {}).map(([id, v]) => ({ id, ...v })));
+  const grpIdxAll = (id, entry) => Object.keys(demoGroups[id]?.members || {}).forEach((u) => { (demoGrpIdx[u] ||= {})[id] = { ...(demoGrpIdx[u]?.[id] || {}), ...entry }; });
   const emitDms = () => h?.dms(Object.entries(demoDms[me.id] || {}).map(([id, v]) => ({ id, ...v })));
   const demoDmSettings = {};
   let demoMods = { leon: true }, demoPins = { schule: { s2: { by: "mia", byName: "Mia", at: Date.now() - 40 * 60e3, name: "Leon", text: "Seite 84, Nummer 3 bis 7. Abgabe ist Donnerstag.", time: Date.now() - 48 * 60e3 } }, glashuetten: {} }, demoSettings = { schule: {}, glashuetten: {} };
@@ -1098,12 +1162,18 @@ function demoBackend() {
         rooms[c] = [{ id: "p1", uid: "leon", name: "Leon", text: "Hey, kannst du mir nachher bei Mathe helfen?", time: t0 }];
         demoDms[me.id] = { [c]: { with: "leon", last: t0, from: "leon", preview: "Hey, kannst du mir nachher bei Mathe helfen?" } };
       }
-      emitDms();
+      emitDms(); emitGroups();
       if (isDM(room) && !rooms[room]) rooms[room] = [];
       h.reads?.({ ...(demoReads[room] || {}) });
       h.mods({ ...demoMods }); h.pins({ ...(demoPins[room] || {}) }); h.settings({ ...(isDM(room) ? demoDmSettings : demoSettings[room] || {}) });
       if (roomInfo(room).protect && !me.admin && !demoMembers[room]?.[me.id]) { h.status(true); h.online([]); h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin }))); h.locked(); return; }
       h.status(true); h.typing([]);
+      if (isGrp(room)) {
+        if (!demoGroups[room]?.members[me.id]) { h.online([]); h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin }))); h.locked(); return; }
+        rooms[room] ||= [];
+        h.online([{ id: me.id, name: me.name, online: true }, ...bots.filter((b) => demoGroups[room].members[b.id]).map((b) => ({ ...b, online: true }))]);
+        h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin }))); emit(); return;
+      }
       if (isDM(room)) { const o = dmOther(room); h.online([{ id: me.id, name: me.name, online: true }, ...bots.filter((b) => b.id === o).map((b) => ({ ...b, online: true }))]); h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin }))); emit(); return; }
       h.online([{ id: me.id, name: me.name, online: true }, ...bots.map((b) => ({ ...b, online: true })), { id: "max", name: "Max", online: false, last: Date.now() - 2 * 3600e3 }, { id: "sophie", name: "Sophie", online: false, last: Date.now() - 27 * 3600e3 }]);
       h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin })));
@@ -1112,6 +1182,7 @@ function demoBackend() {
     async send(msg) {
       rooms[room].push({ id: "m" + Date.now(), uid: me.id, name: me.name, ...msg, time: Date.now() }); emit();
       { const rm = room, who = isDM(rm) ? [dmOther(rm)] : ["leon", "mia"]; setTimeout(() => { const rd = (demoReads[rm] ||= {}); who.forEach((u) => (rd[u] = Date.now())); if (room === rm) h?.reads?.({ ...rd }); }, 1500); }
+      if (isGrp(room)) { grpIdxAll(room, { last: Date.now(), from: me.id, fromName: me.name, preview: preview(msg).slice(0, 80) }); emitGroups(); return; }
       if (isDM(room)) {
         const other = dmOther(room), rm = room;
         (demoDms[me.id] ||= {})[rm] = { with: other, last: Date.now(), from: me.id, preview: preview(msg).slice(0, 80) }; emitDms();
@@ -1130,16 +1201,27 @@ function demoBackend() {
     async vote(id, i) { const m = find(id); if (!m) return; m.votes = { ...(m.votes || {}) }; if (i === null) delete m.votes[me.id]; else m.votes[me.id] = i; emit(); },
     async changePassword(o, nw) { if (nw.length < 6) throw new Error("Passwort zu kurz (mind. 6 Zeichen)"); },
     async clear() { (rooms[room] || []).slice().reverse().forEach((m) => demoLog.unshift(demoEntry(m, "verlauf"))); rooms[room] = []; emit(); emitLog(); },
-    async deleteDm(conv) { (rooms[conv] || []).slice().reverse().forEach((m) => demoLog.unshift({ ...demoEntry(m, "chat"), room: conv })); delete rooms[conv]; Object.values(demoDms).forEach((x) => delete x[conv]); emitDms(); emitLog(); },
+    async deleteDm(conv) { if (isGrp(conv)) return this.deleteGroup(conv); (rooms[conv] || []).slice().reverse().forEach((m) => demoLog.unshift({ ...demoEntry(m, "chat"), room: conv })); delete rooms[conv]; Object.values(demoDms).forEach((x) => delete x[conv]); emitDms(); emitLog(); },
     watchLog(cb) { logCbs.push(cb); cb([...demoLog]); return () => { logCbs = logCbs.filter((f) => f !== cb); }; },
     async clearLog() { demoLog = []; emitLog(); },
-    async adminDms() { return Object.keys(rooms).filter(isDM).map((id) => ({ id, msgs: [...rooms[id]] })); },
-    async adminSendDm(conv, text) { const m = { id: "a" + Date.now(), text, uid: me.id, name: me.name, ...(me.admin ? { admin: true } : { mod: true }), time: Date.now() }; (rooms[conv] ||= []).push(m); if (conv === room) emit(); return m; },
+    async adminDms() { return [...Object.keys(rooms).filter(isDM).map((id) => ({ id, msgs: [...rooms[id]] })), ...(me.admin ? Object.entries(demoGroups).map(([id, g]) => ({ id, msgs: [...(rooms[id] || [])], name: g.info.name, owner: g.info.owner, members: { ...g.members } })) : [])]; },
+    async createGroup(name, uids) {
+      const id = "grp_" + Date.now().toString(36); demoGroups[id] = { info: { name, owner: me.id, created: Date.now() }, members: Object.fromEntries([me.id, ...uids].map((u) => [u, true])) };
+      rooms[id] = []; grpIdxAll(id, { name, owner: me.id, last: Date.now(), from: me.id, fromName: me.name, preview: `${me.name} hat die Gruppe erstellt` }); emitGroups(); return id;
+    },
+    async updateGroup(id, name, add, remove) {
+      const g = demoGroups[id]; if (name) g.info.name = name;
+      remove.forEach((u) => { delete g.members[u]; delete demoGrpIdx[u]?.[id]; }); add.forEach((u) => { g.members[u] = true; });
+      grpIdxAll(id, { name: g.info.name, owner: g.info.owner }); emitGroups(); memCbs.filter(([rid]) => rid === id).forEach(([, cb]) => cb({ ...g.members }));
+    },
+    async leaveGroup(id) { delete demoGroups[id]?.members[me.id]; delete demoGrpIdx[me.id]?.[id]; emitGroups(); },
+    async deleteGroup(id) { Object.values(demoGrpIdx).forEach((x) => delete x[id]); delete demoGroups[id]; delete rooms[id]; emitGroups(); },
+    async adminSendDm(conv, text, info) { if (isGrp(conv)) { grpIdxAll(conv, { last: Date.now(), from: me.id, fromName: me.name, preview: ("Admin: " + text).slice(0, 80) }); emitGroups(); } const m = { id: "a" + Date.now(), text, uid: me.id, name: me.name, ...(me.admin ? { admin: true } : { mod: true }), time: Date.now() }; (rooms[conv] ||= []).push(m); if (conv === room) emit(); return m; },
     async adminDelDm(conv, m) { demoLog.unshift({ ...demoEntry(m, "privat"), room: conv }); rooms[conv] = rooms[conv].filter((x) => x.id !== m.id); emitLog(); if (conv === room) emit(); },
     async setAvatar(data) { if (data) demoAv[me.id] = data; else delete demoAv[me.id]; h?.avatars({ ...demoAv }); },
     async setProfile(key, val) { demoProf[me.id] = { ...(demoProf[me.id] || {}) }; if (val) demoProf[me.id][key] = val; else delete demoProf[me.id][key]; h?.profiles(JSON.parse(JSON.stringify(demoProf))); },
     async hasAccess(roomId) { return me.admin || !!demoMembers[roomId]?.[me.id]; },
-    watchMembers(roomId, cb) { const e = [roomId, cb]; memCbs.push(e); cb({ ...demoMembers[roomId] }); return () => { memCbs = memCbs.filter((f) => f !== e); }; },
+    watchMembers(roomId, cb) { const e = [roomId, cb]; memCbs.push(e); cb({ ...(isGrp(roomId) ? demoGroups[roomId]?.members : demoMembers[roomId]) }); return () => { memCbs = memCbs.filter((f) => f !== e); }; },
     async setMember(roomId, uid, on) { if (on) demoMembers[roomId][uid] = true; else delete demoMembers[roomId][uid]; emitMembers(); if (!on && uid === me.id && room === roomId && !me.admin) h?.locked(); },
     async setMute(uid, until) { if (until) demoMutes[uid] = until; else delete demoMutes[uid]; h?.mutes({ ...demoMutes }); },
     setLimit() { emit(); },
@@ -1307,7 +1389,7 @@ function renderMessages(list) {
 function markRead() {
   if (!me || document.hidden || !lastList.length) return;
   // im privaten Chat auch die Zeit aus der DM-Liste nehmen (die ist ein paar ms später als die Nachricht)
-  const dl = (isDM(room) ? dmList.find((d) => d.id === room)?.last : roomLast[room]) || 0;
+  const dl = (isDM(room) ? dmList.find((d) => d.id === room)?.last : isGrp(room) ? grpOf(room)?.last : roomLast[room]) || 0;
   const t = Math.max(dl, ...lastList.map((m) => m.time || 0));
   if (t > lastRead) { lastRead = t; store.set(`nc-read-${me.id}-${room}`, String(t)); }
   const mt = Math.max(...lastList.map((m) => m.time || 0));
@@ -1326,7 +1408,7 @@ function renderPeople() {
   let all = [...map.values()];
   // in Gruppen nur Leute zeigen, die für diesen Raum freigeschaltet sind (Admins immer)
   if (!isDM(room) && roomMembers) {
-    const adm = new Set(roster.filter((u) => u.admin).map((u) => u.id));
+    const adm = new Set(isGrp(room) ? [] : roster.filter((u) => u.admin).map((u) => u.id)); // in eigenen Gruppen nur echte Mitglieder
     all = all.filter((u) => u.id === me.id || adm.has(u.id) || roomMembers[u.id] === true);
   }
   const on = all.filter((u) => u.online).sort((a, b) => (a.id === me.id ? -1 : b.id === me.id ? 1 : a.name.localeCompare(b.name)));
@@ -1336,10 +1418,14 @@ function renderPeople() {
     return `<div class="person ${u.online ? "" : "off"} ${u.id !== me.id ? "pm" : ""}" ${u.id !== me.id ? `data-dm="${esc(u.id)}" title="Private Nachricht an ${esc(u.name)}"` : ""}>${avatar(u.name, "", u.online ? true : "off", u.id)}<div class="truncate"><div class="text-sm font-semibold truncate">${esc(u.name)}${u.id === me.id ? ' <span style="color:var(--dim);font-weight:500">(du)</span>' : ""}${isMod(u.id) ? ' <span class="badge mod">MOD</span>' : ""}${isMuted(u.id) ? ' <span title="stummgeschaltet">🔇</span>' : ""}</div>${st ? `<div class="st truncate">${esc(st)}</div>` : ""}<div class="text-xs truncate" style="color:${u.online ? "var(--ok)" : "var(--dim)"}">${u.online ? "online" : esc(lastSeen(u.last))}</div></div></div>`;
   };
   const grp = ROOMS.filter((x) => canSee(x.id));
-  const grpHtml = grp.length ? `<div class="label">Gruppen</div>` + grp.map((x) => {
+  const own = [...groupList].sort((a, b) => (b.last || 0) - (a.last || 0)).map((g) => {
+    const unread = g.from !== me.id && (g.last || 0) > dmReadAt(g.id) && g.id !== room;
+    return `<button class="dm-item ${g.id === room ? "on" : ""} ${unread ? "unread" : ""}" data-room="${esc(g.id)}" type="button"><span class="gic">${GRP_SVG}</span><div class="flex-1" style="min-width:0"><div class="text-sm font-semibold truncate">${esc(g.name || "Gruppe")}</div><div class="pv">${esc(g.preview ? (g.from === me.id ? "Du: " : (g.fromName ? g.fromName + ": " : "")) + g.preview : "Gruppe")}</div></div></button>`;
+  }).join("");
+  const grpHtml = `<div class="dm-head label"><span>Gruppen</span><button class="dm-new" data-grpnew type="button">+ Neu</button></div>` + grp.map((x) => {
     const unread = x.id !== room && (roomLast[x.id] || 0) > dmReadAt(x.id);
     return `<button class="dm-item ${x.id === room ? "on" : ""} ${unread ? "unread" : ""}" data-room="${x.id}" type="button"><span class="gic">${x.svg}</span><div class="flex-1" style="min-width:0"><div class="text-sm font-semibold truncate">${esc(x.label)}</div><div class="pv">${unread ? "Neue Nachrichten" : "Gruppenchat"}</div></div>${unread ? '<span class="udot"></span>' : ""}</button>`;
-  }).join("") : "";
+  }).join("") + own;
   const dmHtml = `<div class="dm-head label"><span>Private Nachrichten</span><button class="dm-new" data-dmnew type="button">+ Neu</button></div>` + (dmList.length ? dmList.map((d) => {
     const unread = d.from !== me.id && (d.last || 0) > dmReadAt(d.id) && d.id !== room;
     return `<button class="dm-item ${d.id === room ? "on" : ""} ${unread ? "unread" : ""}" data-dm="${esc(d.with)}" type="button">${avatar(nameOf(d.with), "sm", false, d.with)}<div class="flex-1" style="min-width:0"><div class="text-sm font-semibold truncate">${esc(nameOf(d.with))}</div><div class="pv">${d.from === me.id ? "Du: " : ""}${esc(d.preview || "")}</div></div>${unread ? '<span class="udot"></span>' : ""}</button>`;
@@ -1351,6 +1437,7 @@ function renderPeople() {
   const others = on.filter((u) => u.id !== me.id);
   $("headAvatars").innerHTML = on.slice(0, 4).map((u) => avatar(u.name, "sm", true, u.id)).join("");
   $("headTitle").textContent = `${roomInfo(room).icon} ${roomInfo(room).label}`;
+  if (isGrp(room)) { const n = Object.keys(roomMembers || {}).length; $("headSub").textContent = `Gruppe${n ? ` · ${n} Mitglieder` : ""} · ${on.length} online · Admins können mitlesen`; return; }
   if (isDM(room)) { const o = dmOther(room), op = all.find((u) => u.id === o); $("headSub").textContent = `Private Nachricht · Admins & Mods können mitlesen · ${op?.online ? "online" : lastSeen(op?.last)}`; return; }
   $("headSub").textContent = `${on.length} online${off.length ? ` · ${off.length} offline` : ""}${others.length ? " · " + on.map((u) => (u.id === me.id ? "du" : u.name)).join(", ") : ""}`;
 }
@@ -1457,17 +1544,18 @@ async function openRoom(id) {
   if (joined) { clearTimeout(typingTimer); joined = false; await backend.leave(); }
   if (token !== roomToken) return;
   // nur Räume öffnen, für die man freigeschaltet ist – sonst den ersten erlaubten (private Nachrichten immer)
-  if (!me.admin && !isDM(id)) {
+  if (!me.admin && !isConv(id)) {
     const res = await Promise.all(ROOMS.map((x) => backend.hasAccess(x.id)));
     if (token !== roomToken) return;
     ROOMS.forEach((x, i) => { roomAccess[x.id] = res[i]; });
     if (!canSee(id)) id = (ROOMS.find((x) => canSee(x.id)) || roomInfo(id)).id;
   }
-  room = roomInfo(id).id; if (!isDM(room)) store.set("nc-room-" + me.id, room);
-  $$('[data-act="clear"]').forEach((b) => { b.hidden = isDM(room) ? false : !me.admin; b.title = isDM(room) ? "Privaten Chat löschen" : "Chat-Verlauf löschen"; b.setAttribute("aria-label", b.title); });
-  if (isDM(room)) { dmSeen[room] = Date.now(); $("peopleModal").classList.remove("on"); }
+  room = roomInfo(id).id; if (!isConv(room)) store.set("nc-room-" + me.id, room);
+  $$('[data-act="clear"]').forEach((b) => { b.hidden = isConv(room) ? false : !me.admin; b.title = isGrp(room) ? (grpOf(room)?.owner === me.id ? "Gruppe löschen" : "Gruppe verlassen") : isDM(room) ? "Privaten Chat löschen" : "Chat-Verlauf löschen"; b.setAttribute("aria-label", b.title); });
+  if (isConv(room)) { dmSeen[room] = Date.now(); $("peopleModal").classList.remove("on"); }
+  $("grpBtn").hidden = !isGrp(room);
   rendered = []; presence = []; lastList = []; sigs = {}; readMap = {}; sentRead = 0; $("msgs").innerHTML = ""; $("newBtn").hidden = true;
-  if (!joinedOnce) { dmList = []; dmSeen = {}; dmFirst = true; joinedOnce = true; }
+  if (!joinedOnce) { dmList = []; dmSeen = {}; dmFirst = true; groupList = []; grpFirst = true; joinedOnce = true; }
   msgLimit = 150; keepScroll = null; pendingJump = null; pins = {}; pinsReady = false; pinTop = undefined; $("pinBar").classList.remove("pop"); slowSecs = 0; slowUntil = 0; searchCache = null; renderPins(); renderSlow();
   setCtx(null); clearImage(); renderTyping([]); showLock(false);
   lastRead = Number(store.get(`nc-read-${me.id}-${room}`)) || (DEMO && room === "glashuetten" ? Date.now() - 22.5 * 60e3 : 0);
@@ -1492,6 +1580,7 @@ async function openRoom(id) {
     settings: (st) => { slowSecs = Number(st?.slow) || 0; renderSlow(); },
     reads: (rd) => { readMap = rd || {}; renderMessages(lastList); },
     dms: (l) => { dmUpdate(l || []); },
+    groups: (l) => { grpUpdate(l || []); },
     access: (rid, ok) => {
       roomAccess[rid] = ok; renderRoomTabs(); renderPeople();
       if (ok && !$("lockView").hidden) { toast(`Du wurdest für ${roomInfo(rid).label} freigeschaltet ✓`); openRoom(rid); }
@@ -1508,7 +1597,7 @@ async function openRoom(id) {
 }
 function renderRoomTabs() {
   const vis = ROOMS.filter((x) => canSee(x.id));
-  const dmTab = isDM(room) ? `<button class="rtab on" role="tab" aria-selected="true" data-room="${room}">${roomInfo(room).svg}<span>${esc(roomInfo(room).label)}</span></button>` : "";
+  const dmTab = isConv(room) ? `<button class="rtab on" role="tab" aria-selected="true" data-room="${room}">${roomInfo(room).svg}<span>${esc(roomInfo(room).label)}</span></button>` : "";
   $("roomTabs").hidden = vis.length < 2 && !dmTab; // nur ein Raum erlaubt → keine Reiter nötig
   $("roomTabs").innerHTML = vis.map((x) => `<button class="rtab ${x.id === room ? "on" : ""}" role="tab" aria-selected="${x.id === room}" data-room="${x.id}">${x.svg}<span>${esc(x.label)}</span></button>`).join("") + dmTab;
 }
@@ -1630,10 +1719,10 @@ function openMenu(m) {
   $("mView").hidden = !isImg(m.image);
   $("mEdit").hidden = !mine || !!m.poll;
   $("mCopy").hidden = !m.text;
-  $("mDel").hidden = !(mine || (canModerate() && !isDM(room)));
-  $("mPin").hidden = !canModerate() || isDM(room); $("mPinTxt").textContent = pins[m.id] ? "Lösen" : "Anpinnen";
+  $("mDel").hidden = !(mine || (isGrp(room) ? grpOf(room)?.owner === me.id : canModerate() && !isDM(room)));
+  $("mPin").hidden = !canModerate() || isConv(room); $("mPinTxt").textContent = pins[m.id] ? "Lösen" : "Anpinnen";
   const muteable = canModerate() && !mine && !isMod(m.uid) && !adminIds().includes(m.uid);
-  $("mMute").hidden = !muteable || isDM(room);
+  $("mMute").hidden = !muteable || isConv(room);
   const rd = mine ? readersOf(m) : [];
   $("menuRead").hidden = !mine;
   $("menuRead").textContent = !rd.length ? "✓ Gesendet · noch nicht gelesen" : isDM(room) ? "✓✓ Gelesen" : "✓✓ Gelesen von: " + rd.map(nameOf).join(", ");
@@ -1835,7 +1924,7 @@ $("peopleX").addEventListener("click", () => $("peopleModal").classList.remove("
 // =====================================================================
 //  BUTTONS
 // =====================================================================
-$$('[data-act="clear"]').forEach((b) => b.addEventListener("click", () => isDM(room) ? deleteDmChat() : ask("Verlauf löschen?", `Alle Nachrichten im Raum „${roomInfo(room).label}“ werden für alle gelöscht. Das kann man nicht rückgängig machen.`, "Alles löschen", () => backend.clear())));
+$$('[data-act="clear"]').forEach((b) => b.addEventListener("click", () => isGrp(room) ? grpDeleteOrLeave() : isDM(room) ? deleteDmChat() : ask("Verlauf löschen?", `Alle Nachrichten im Raum „${roomInfo(room).label}“ werden für alle gelöscht. Das kann man nicht rückgängig machen.`, "Alles löschen", () => backend.clear())));
 $$('[data-act="logout"]').forEach((b) => b.addEventListener("click", async () => { await logout(); toast("Abgemeldet"); }));
 $("cNo").addEventListener("click", () => $("confirmModal").classList.remove("on"));
 $("cYes").addEventListener("click", async () => {
@@ -1891,6 +1980,76 @@ function dmUpdate(list) {
   if (isDM(room)) markRead();
   renderPeople(); renderRoomTabs();
 }
+// ---------- eigene Gruppen ----------
+function grpUpdate(list) {
+  // neue Nachricht in einer Gruppe melden, in der man gerade nicht ist
+  if (!grpFirst) list.forEach((g) => {
+    if (g.from !== me.id && g.id !== room && (g.last || 0) > (dmSeen[g.id] || 0) && (g.last || 0) > dmReadAt(g.id)) {
+      showMentionPop({ name: g.fromName || nameOf(g.from), uid: g.from, text: (g.preview || "").replace(/^Admin: /, "") }, `Neue Nachricht in der Gruppe „${g.name}“`);
+      notifyNew({ name: `${g.fromName || nameOf(g.from)} (${g.name})`, uid: g.from, text: g.preview || "", dm: true });
+    }
+  });
+  list.forEach((g) => { dmSeen[g.id] = Math.max(dmSeen[g.id] || 0, g.last || 0); });
+  const wasIn = isGrp(room) && grpOf(room);
+  grpFirst = false; groupList = list;
+  if (isGrp(room)) {
+    if (wasIn && !grpOf(room)) { toast("Du bist nicht mehr in dieser Gruppe"); const first = ROOMS.find((x) => canSee(x.id)); if (first) return openRoom(first.id); }
+    markRead(); renderHeadTitle();
+    $$('[data-act="clear"]').forEach((b) => { b.title = grpOf(room)?.owner === me.id ? "Gruppe löschen" : "Gruppe verlassen"; });
+  }
+  renderPeople(); renderRoomTabs();
+}
+function renderHeadTitle() { $("headTitle").textContent = `${roomInfo(room).icon} ${roomInfo(room).label}`; }
+let grpEdit = null; // null = neue Gruppe, sonst Gruppen-ID
+function openGroupEditor(id) {
+  grpEdit = id;
+  const g = id ? grpOf(id) : null, owner = !id || g?.owner === me.id;
+  const cur = id ? Object.keys(roomMembers || {}) : [];
+  const others = roster.filter((u) => u.id !== me.id).sort((a, b) => a.name.localeCompare(b.name));
+  $("grpTitle").textContent = !id ? "Neue Gruppe" : owner ? "Gruppe verwalten" : "Gruppe";
+  $("grpBody").innerHTML = owner ? `
+    <label class="text-xs font-semibold" style="color:var(--mute)">Name der Gruppe</label>
+    <input id="grpName" class="field mb-3" maxlength="40" placeholder="z. B. Zocken heute Abend" value="${esc(g?.name || "")}" autocomplete="off" />
+    <div class="text-xs font-semibold mb-1" style="color:var(--mute)">Mitglieder</div>
+    <div class="grp-list">${others.map((u) => `<label class="ui-check grp-pick">${avatar(u.name, "sm", false, u.id)}<span class="flex-1">${esc(u.name)}</span><input type="checkbox" value="${esc(u.id)}" ${cur.includes(u.id) ? "checked" : ""}/></label>`).join("")}</div>
+    <button class="btn grad w-full" id="grpSave" type="button" style="margin-top:12px">${id ? "Speichern" : "Gruppe erstellen"}</button>
+    ${id ? `<button class="btn ghost-red w-full" id="grpDel" type="button" style="margin-top:8px">Gruppe löschen</button>` : ""}`
+  : `<div class="text-xs font-semibold mb-1" style="color:var(--mute)">Mitglieder · ${cur.length}</div>
+    <div class="grp-list">${cur.map((u) => `<div class="ui-check grp-pick">${avatar(nameOf(u), "sm", false, u)}<span class="flex-1">${esc(nameOf(u))}${u === g?.owner ? ' <span class="log-meta">(Ersteller)</span>' : ""}</span></div>`).join("")}</div>
+    <button class="btn ghost-red w-full" id="grpLeave" type="button" style="margin-top:12px">Gruppe verlassen</button>`;
+  $("peopleModal").classList.remove("on"); $("grpModal").classList.add("on");
+  if (owner) setTimeout(() => $("grpName")?.focus(), 50);
+}
+$("grpX").addEventListener("click", () => $("grpModal").classList.remove("on"));
+$("grpBtn").addEventListener("click", () => openGroupEditor(room));
+$("grpBody").addEventListener("click", async (e) => {
+  if (e.target.id === "grpLeave" || e.target.id === "grpDel") { $("grpModal").classList.remove("on"); return grpDeleteOrLeave(); }
+  if (e.target.id !== "grpSave") return;
+  const name = $("grpName").value.trim().replace(/\s+/g, " ").slice(0, 40);
+  const picked = [...$("grpBody").querySelectorAll("input[type=checkbox]:checked")].map((x) => x.value);
+  if (!name) return toast("Gib der Gruppe einen Namen");
+  if (!grpEdit && !picked.length) return toast("Wähle mindestens eine Person aus");
+  e.target.disabled = true;
+  try {
+    if (!grpEdit) { const id = await backend.createGroup(name, picked); $("grpModal").classList.remove("on"); toast(`Gruppe „${name}“ erstellt ✓`); openRoom(id); }
+    else {
+      const cur = Object.keys(roomMembers || {}).filter((u) => u !== me.id);
+      await backend.updateGroup(grpEdit, name, picked.filter((u) => !cur.includes(u)), cur.filter((u) => !picked.includes(u)), [me.id, ...picked]);
+      $("grpModal").classList.remove("on"); toast("Gruppe gespeichert ✓");
+    }
+  } catch (err) { toast("Ging nicht: " + (err?.message || err)); e.target.disabled = false; }
+});
+function grpDeleteOrLeave() {
+  const id = room, g = grpOf(id), owner = g?.owner === me.id;
+  ask(owner ? "Gruppe löschen?" : "Gruppe verlassen?", owner ? `Die Gruppe „${g?.name || ""}“ wird mit allen Nachrichten für alle gelöscht.` : `Du verlässt „${g?.name || ""}“ und siehst die Nachrichten dann nicht mehr.`, owner ? "Löschen" : "Verlassen", async () => {
+    try {
+      await (owner ? backend.deleteGroup(id) : backend.leaveGroup(id));
+      groupList = groupList.filter((x) => x.id !== id);
+      const first = ROOMS.find((x) => canSee(x.id)); if (first) openRoom(first.id); else renderPeople();
+      toast(owner ? "Gruppe gelöscht" : "Gruppe verlassen");
+    } catch (err) { toast("Ging nicht: " + (err?.message || err)); }
+  });
+}
 function openDM(uid) { if (uid && uid !== me.id) openRoom(convId(me.id, uid)); }
 function openDmPicker() {
   const others = roster.filter((u) => u.id !== me.id).sort((a, b) => a.name.localeCompare(b.name));
@@ -1899,6 +2058,7 @@ function openDmPicker() {
 }
 ["people", "peopleM", "dmPick"].forEach((id) => $(id).addEventListener("click", (e) => {
   if (e.target.closest("[data-dmnew]")) return openDmPicker();
+  if (e.target.closest("[data-grpnew]")) return openGroupEditor(null);
   const g = e.target.closest("[data-room]");
   if (g) { $("peopleModal").classList.remove("on"); if (g.dataset.room !== room) openRoom(g.dataset.room); return; }
   const b = e.target.closest("[data-dm]"); if (!b) return;
@@ -1992,7 +2152,7 @@ let slowTarget = "room"; // "room" = aktueller Raum, "dm"/"dmAdmin" = alle priva
 const SLOW_OPTS = [[0, "Aus"], [5, "5 Sekunden"], [10, "10 Sekunden"], [30, "30 Sekunden"], [60, "1 Minute"], [300, "5 Minuten"]];
 const slowLabel = (s) => (s >= 60 ? `${s / 60} Min.` : `${s} s`);
 function renderSlow() {
-  $("slowBtn").hidden = !canModerate();
+  $("slowBtn").hidden = !canModerate() || isGrp(room);
   $("slowBtn").classList.toggle("on", slowSecs > 0);
   const show = slowSecs > 0 && !!me;
   $("slowInfo").hidden = !show;
@@ -2053,7 +2213,7 @@ async function checkIdle() {
 setInterval(checkIdle, 30e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
 
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wasOpen = !!document.querySelector(".modal.on, #lightbox.on"); $("confirmModal").classList.remove("on"); $("peopleModal").classList.remove("on"); $("uiModal").classList.remove("on"); $("profileModal").classList.remove("on"); $("pollModal").classList.remove("on"); $("pinsModal").classList.remove("on"); $("dmModal").classList.remove("on"); $("searchModal").classList.remove("on"); $("slowModal").classList.remove("on"); closeMenu(); closeLb(); closeAdmin(); if (ctx && !wasOpen) setCtx(null); $("mentionBox").hidden = true; } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wasOpen = !!document.querySelector(".modal.on, #lightbox.on"); $("confirmModal").classList.remove("on"); $("peopleModal").classList.remove("on"); $("uiModal").classList.remove("on"); $("profileModal").classList.remove("on"); $("pollModal").classList.remove("on"); $("pinsModal").classList.remove("on"); $("dmModal").classList.remove("on"); $("grpModal").classList.remove("on"); $("searchModal").classList.remove("on"); $("slowModal").classList.remove("on"); closeMenu(); closeLb(); closeAdmin(); if (ctx && !wasOpen) setCtx(null); $("mentionBox").hidden = true; } });
 
 $("newBtn").addEventListener("click", () => { const b = $("msgs"); b.scrollTo({ top: b.scrollHeight, behavior: "smooth" }); $("newBtn").hidden = true; });
 $("msgs").addEventListener("scroll", () => { const b = $("msgs"); if (b.scrollHeight - b.scrollTop - b.clientHeight < 150) $("newBtn").hidden = true; }, { passive: true });
@@ -2291,8 +2451,8 @@ $$("[data-atab]").forEach((t) => t.addEventListener("click", () => {
   if (t.dataset.atab === "dms") loadAdminDms();
 }));
 // --- (nur Admin) private Unterhaltungen einsehen ---
-const convIds = (c) => c.slice(3).split("_");
-const convNames = (c) => convIds(c).map(nameOf).join(" ↔ ");
+const convIds = (c) => (isGrp(c) ? Object.keys(adminDmData.find((x) => x.id === c)?.members || {}) : c.slice(3).split("_"));
+const convNames = (c) => (isGrp(c) ? `👥 ${adminDmData.find((x) => x.id === c)?.name || "Gruppe"} (${convIds(c).map(nameOf).join(", ")})` : convIds(c).map(nameOf).join(" ↔ "));
 let adminDmData = [], adminDmOpen = null;
 async function renderDmSlowState() {
   try { const v = await backend.getDmSlow(); $("dmSlowState").textContent = v ? `An: jeder kann alle ${slowLabel(v)} schreiben` : "Aus"; $("dmSlowState").dataset.v = v; }
@@ -2307,7 +2467,7 @@ $("dmSlowBtn").addEventListener("click", () => {
 async function loadAdminDms() {
   renderDmSlowState();
   $("dmAdmin").innerHTML = `<p class="text-sm" style="color:var(--mute)">Lade …</p>`;
-  try { adminDmData = (await backend.adminDms()).filter((c) => c.msgs.length); renderAdminDms(); }
+  try { adminDmData = (await backend.adminDms()).filter((c) => c.msgs.length || isGrp(c.id)); renderAdminDms(); }
   catch (err) { $("dmAdmin").innerHTML = `<p class="text-sm" style="color:var(--bad)">Laden fehlgeschlagen: ${esc(err.message)}</p>`; }
 }
 function renderAdminDms() {
@@ -2315,19 +2475,19 @@ function renderAdminDms() {
     const c = adminDmData.find((x) => x.id === adminDmOpen);
     if (!c) { adminDmOpen = null; return renderAdminDms(); }
     const msgs = [...c.msgs].sort((a, b) => (a.time || 0) - (b.time || 0));
-    $("dmAdmin").innerHTML = `<div class="flex items-center gap-2 mb-2"><button class="btn sm" data-dmback type="button">← Zurück</button><b class="text-sm flex-1">${esc(convNames(c.id))}</b><button class="btn sm ghost-red" data-dmwipe type="button">Ganzen Chat löschen</button></div>` + (msgs.length ? msgs.map((m) => `
+    $("dmAdmin").innerHTML = `<div class="flex items-center gap-2 mb-2"><button class="btn sm" data-dmback type="button">← Zurück</button><b class="text-sm flex-1">${esc(convNames(c.id))}</b><button class="btn sm ghost-red" data-dmwipe type="button">${isGrp(c.id) ? "Ganze Gruppe löschen" : "Ganzen Chat löschen"}</button></div>` + (msgs.length ? msgs.map((m) => `
       <div class="dmm">${avatar(m.name || "?", "sm", false, m.uid)}<div class="body"><div class="text-sm font-semibold">${esc(m.name || "?")} <span class="log-meta">${esc(dayOf(m.time || 0) + ", " + timeOf(m.time || 0))}</span></div>
         ${m.poll ? `<div class="log-text">Umfrage: ${esc(m.poll.q)}</div>` : ""}${isImg(m.image) ? `<img src="${m.image}" alt="Bild" data-logimg />` : ""}${m.text ? `<div class="log-text">${esc(m.text)}</div>` : ""}</div>
         <button class="btn sm ghost-red" data-dmdel="${esc(m.id)}" type="button">Löschen</button></div>`).join("") : `<p class="text-sm" style="color:var(--mute)">Keine Nachrichten mehr.</p>`)
       + `<form class="dm-send" id="dmSendForm"><input id="dmSendIn" class="field" style="flex:1" maxlength="1000" placeholder="${me.admin ? "Als Admin" : "Als Mod"} in diese Unterhaltung schreiben …" autocomplete="off" /><button class="btn grad" type="submit">Senden</button></form>
-         <p class="log-meta" style="margin-top:4px">Beide sehen deine Nachricht mit dem Abzeichen „${me.admin ? "ADMIN" : "MOD"}“.</p>`;
+         <p class="log-meta" style="margin-top:4px">${isGrp(c.id) ? "Alle in der Gruppe" : "Beide"} sehen deine Nachricht mit dem Abzeichen „${me.admin ? "ADMIN" : "MOD"}“.</p>`;
     return;
   }
-  const list = [...adminDmData].sort((a, b) => Math.max(...b.msgs.map((m) => m.time || 0)) - Math.max(...a.msgs.map((m) => m.time || 0)));
+  const list = [...adminDmData].sort((a, b) => Math.max(0, ...b.msgs.map((m) => m.time || 0)) - Math.max(0, ...a.msgs.map((m) => m.time || 0)));
   $("dmAdmin").innerHTML = list.length ? list.map((c) => {
-    const last = c.msgs.reduce((x, y) => ((y.time || 0) > (x.time || 0) ? y : x), c.msgs[0]);
+    const last = c.msgs.reduce((x, y) => ((y.time || 0) > (x.time || 0) ? y : x), c.msgs[0] || {});
     return `<button class="dmc" data-dmopen="${esc(c.id)}" type="button"><div class="pair">${convIds(c.id).map((u) => avatar(nameOf(u), "sm", false, u)).join("")}</div>
-      <div class="flex-1" style="min-width:0"><div class="text-sm font-semibold truncate">${esc(convNames(c.id))}</div><div class="log-meta truncate">${c.msgs.length} Nachrichten · zuletzt ${esc(dayOf(last.time || 0) + ", " + timeOf(last.time || 0))}</div></div></button>`;
+      <div class="flex-1" style="min-width:0"><div class="text-sm font-semibold truncate">${esc(convNames(c.id))}</div><div class="log-meta truncate">${isGrp(c.id) ? "Gruppe · " : ""}${c.msgs.length} Nachrichten${last.time ? ` · zuletzt ${esc(dayOf(last.time) + ", " + timeOf(last.time))}` : ""}</div></div></button>`;
   }).join("") : `<p class="text-sm" style="color:var(--mute)">Noch keine privaten Unterhaltungen.</p>`;
 }
 $("dmAdmin").addEventListener("click", (e) => {
@@ -2337,7 +2497,7 @@ $("dmAdmin").addEventListener("click", (e) => {
   if (b) { adminDmOpen = null; renderAdminDms(); }
   if (e.target.closest("[data-dmwipe]")) {
     const c = adminDmData.find((x) => x.id === adminDmOpen); if (!c) return;
-    ask("Ganzen Chat löschen?", `Der private Chat ${convNames(c.id)} wird für beide komplett gelöscht. Eine Kopie kommt ins Protokoll.`, "Chat löschen", async () => {
+    ask(isGrp(c.id) ? "Ganze Gruppe löschen?" : "Ganzen Chat löschen?", isGrp(c.id) ? `Die Gruppe ${convNames(c.id)} wird mit allen Nachrichten für alle gelöscht.` : `Der private Chat ${convNames(c.id)} wird für beide komplett gelöscht. Eine Kopie kommt ins Protokoll.`, "Löschen", async () => {
       await backend.deleteDm(c.id);
       adminDmData = adminDmData.filter((x) => x.id !== c.id); adminDmOpen = null; renderAdminDms();
       if (room === c.id) { const first = ROOMS.find((x) => canSee(x.id)); if (first) openRoom(first.id); }
@@ -2354,7 +2514,7 @@ $("dmAdmin").addEventListener("submit", async (e) => {
   const text = $("dmSendIn").value.trim(), c = adminDmData.find((x) => x.id === adminDmOpen);
   if (!text || !c) return;
   $("dmSendIn").value = "";
-  try { const m = await backend.adminSendDm(c.id, text); c.msgs.push(m); renderAdminDms(); toast("Nachricht gesendet ✓"); setTimeout(() => $("dmSendIn")?.focus(), 30); }
+  try { const m = await backend.adminSendDm(c.id, text, c); c.msgs.push(m); renderAdminDms(); toast("Nachricht gesendet ✓"); setTimeout(() => $("dmSendIn")?.focus(), 30); }
   catch (err) { toast("Senden fehlgeschlagen: " + err.message); }
 });
 $("logList").addEventListener("click", (e) => { const img = e.target.closest("[data-logimg]"); if (img) { $("lbImg").src = img.src; $("lightbox").classList.add("on"); } });
