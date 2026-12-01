@@ -141,6 +141,14 @@ body.ui-hide-search #searchBtn,body.ui-hide-panic #panicBtn,body.ui-hide-notif #
 .ui-check{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
 .ui-check input{width:18px;height:18px;accent-color:var(--accent)}
 .sb-sec{margin-bottom:16px}
+.person[data-prof]{cursor:pointer}
+.row .av,.row .who{cursor:pointer}
+.up-name{font-size:22px;font-weight:700;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.up-status{margin-top:6px;font-size:14px;color:var(--ink);font-style:italic}
+.up-meta{margin-top:6px;font-size:13px;color:var(--mute)}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px;text-align:left}
+.up-grid div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.up-grid b{display:block;font-size:11px;color:var(--mute);font-weight:600;margin-bottom:2px}
 .grp-list{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
 .grp-pick{gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}.grp-pick:hover{background:rgba(127,127,127,.08)}
 body.ui-light .newmsg,body.ui-light #mentionPop .mt,body.ui-light .them .bub a,body.ui-light .badge.mod,body.ui-light .dm-item.on .gic{color:var(--accent)}
@@ -747,6 +755,12 @@ body:not(.ui-tabs) #roomTabs{display:none!important}
 </div>
 
 <!-- Dialog: Profil (auf breiten Bildschirmen zweispaltig) -->
+<div id="userModal" class="modal">
+  <div class="box glass" style="max-width:380px;text-align:center">
+    <div class="flex justify-end"><button class="icon-btn" id="userX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="userBody"></div>
+  </div>
+</div>
 <div id="profileModal" class="modal">
   <div class="box glass prof-box">
     <div class="flex items-center justify-between mb-4">
@@ -1415,7 +1429,7 @@ function renderPeople() {
   const off = all.filter((u) => !u.online).sort((a, b) => (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name));
   const row = (u) => {
     const st = (profiles[u.id]?.status || "").trim();
-    return `<div class="person ${u.online ? "" : "off"} ${u.id !== me.id ? "pm" : ""}" ${u.id !== me.id ? `data-dm="${esc(u.id)}" title="Private Nachricht an ${esc(u.name)}"` : ""}>${avatar(u.name, "", u.online ? true : "off", u.id)}<div class="truncate"><div class="text-sm font-semibold truncate">${esc(u.name)}${u.id === me.id ? ' <span style="color:var(--dim);font-weight:500">(du)</span>' : ""}${isMod(u.id) ? ' <span class="badge mod">MOD</span>' : ""}${isMuted(u.id) ? ' <span title="stummgeschaltet">🔇</span>' : ""}</div>${st ? `<div class="st truncate">${esc(st)}</div>` : ""}<div class="text-xs truncate" style="color:${u.online ? "var(--ok)" : "var(--dim)"}">${u.online ? "online" : esc(lastSeen(u.last))}</div></div></div>`;
+    return `<div class="person ${u.online ? "" : "off"} ${u.id !== me.id ? "pm" : ""}" data-prof="${esc(u.id)}" title="Profil von ${esc(u.name)} ansehen">${avatar(u.name, "", u.online ? true : "off", u.id)}<div class="truncate"><div class="text-sm font-semibold truncate">${esc(u.name)}${u.id === me.id ? ' <span style="color:var(--dim);font-weight:500">(du)</span>' : ""}${isMod(u.id) ? ' <span class="badge mod">MOD</span>' : ""}${isMuted(u.id) ? ' <span title="stummgeschaltet">🔇</span>' : ""}</div>${st ? `<div class="st truncate">${esc(st)}</div>` : ""}<div class="text-xs truncate" style="color:${u.online ? "var(--ok)" : "var(--dim)"}">${u.online ? "online" : esc(lastSeen(u.last))}</div></div></div>`;
   };
   const grp = ROOMS.filter((x) => canSee(x.id));
   const own = [...groupList].sort((a, b) => (b.last || 0) - (a.last || 0)).map((g) => {
@@ -1734,6 +1748,7 @@ $("msgs").addEventListener("click", (e) => {
   if (e.target.closest("a")) return;
   const row = e.target.closest(".row"); if (!row) return;
   const m = lastList.find((x) => x.id === row.dataset.id); if (!m) return;
+  if (e.target.closest(".av, .who")) return openUserProfile(m.uid); // Profilbild/Name antippen = Profil ansehen
   const rx = e.target.closest("[data-react]"); if (rx) return toggleReact(m, rx.dataset.react);
   const v = e.target.closest("[data-vote]");
   if (v) { const i = Number(v.dataset.vote); backend.vote(m.id, (m.votes || {})[me.id] === i ? null : i).catch((err) => toast("Fehlgeschlagen: " + err.message)); return; }
@@ -2050,6 +2065,36 @@ function grpDeleteOrLeave() {
     } catch (err) { toast("Ging nicht: " + (err?.message || err)); }
   });
 }
+// ---------- Profil von anderen ansehen ----------
+function openUserProfile(uid) {
+  if (!uid || !me) return;
+  const u = roster.find((x) => x.id === uid) || { id: uid, name: nameOf(uid) }, p = profiles[uid] || {};
+  const pr = presence.find((x) => x.id === uid), isMe = uid === me.id;
+  const online = isMe || pr?.online;
+  const role = u.admin ? '<span class="badge">ADMIN</span>' : isMod(uid) ? '<span class="badge mod">MOD</span>' : "";
+  const muted = (mutes[uid] || 0) > Date.now();
+  const where = isMe ? "Das bist du" : online ? "● online" + (isConv(room) ? "" : ` in ${roomInfo(room).label}`) : pr ? lastSeen(pr.last) : "nicht in diesem Chat";
+  $("userBody").innerHTML = `
+    <div style="display:grid;place-items:center">${avatar(u.name, "xl", false, uid)}</div>
+    <div class="up-name">${esc(u.name)} ${role}</div>
+    ${p.status ? `<div class="up-status">${esc(p.status)}</div>` : ""}
+    <div class="up-meta" style="color:${online ? "var(--ok)" : "var(--mute)"}">${esc(where)}</div>
+    <div class="up-grid">
+      <div><b>Rolle</b>${u.admin ? "Admin" : isMod(uid) ? "Moderator" : "Mitglied"}</div>
+      <div><b>Farbe</b><span style="display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px;background:${userColor(uid, u.name)}"></span>${p.color ? esc(p.color) : "Standard"}</div>
+      ${muted ? `<div style="grid-column:span 2"><b>Stummgeschaltet</b>noch bis ${esc(timeOf(mutes[uid]))} Uhr</div>` : ""}
+    </div>
+    ${isMe ? `<button class="btn grad w-full" data-upedit type="button" style="margin-top:12px">Mein Profil bearbeiten</button>`
+      : `<button class="btn grad w-full" data-updm="${esc(uid)}" type="button" style="margin-top:12px">Private Nachricht schreiben</button>`}`;
+  $("peopleModal").classList.remove("on"); $("userModal").classList.add("on");
+}
+$("userX").addEventListener("click", () => $("userModal").classList.remove("on"));
+$("userModal").addEventListener("click", (e) => {
+  if (e.target.id === "userModal") return $("userModal").classList.remove("on");
+  const d = e.target.closest("[data-updm]"); if (d) { $("userModal").classList.remove("on"); return openDM(d.dataset.updm); }
+  if (e.target.closest("[data-upedit]")) { $("userModal").classList.remove("on"); document.querySelector('aside [data-act="profile"]')?.click(); }
+});
+$("headAvatars").addEventListener("click", () => { if (isDM(room)) openUserProfile(dmOther(room)); });
 function openDM(uid) { if (uid && uid !== me.id) openRoom(convId(me.id, uid)); }
 function openDmPicker() {
   const others = roster.filter((u) => u.id !== me.id).sort((a, b) => a.name.localeCompare(b.name));
@@ -2061,6 +2106,7 @@ function openDmPicker() {
   if (e.target.closest("[data-grpnew]")) return openGroupEditor(null);
   const g = e.target.closest("[data-room]");
   if (g) { $("peopleModal").classList.remove("on"); if (g.dataset.room !== room) openRoom(g.dataset.room); return; }
+  const pf = e.target.closest("[data-prof]"); if (pf) return openUserProfile(pf.dataset.prof);
   const b = e.target.closest("[data-dm]"); if (!b) return;
   $("dmModal").classList.remove("on"); openDM(b.dataset.dm);
 }));
@@ -2213,7 +2259,7 @@ async function checkIdle() {
 setInterval(checkIdle, 30e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
 
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wasOpen = !!document.querySelector(".modal.on, #lightbox.on"); $("confirmModal").classList.remove("on"); $("peopleModal").classList.remove("on"); $("uiModal").classList.remove("on"); $("profileModal").classList.remove("on"); $("pollModal").classList.remove("on"); $("pinsModal").classList.remove("on"); $("dmModal").classList.remove("on"); $("grpModal").classList.remove("on"); $("searchModal").classList.remove("on"); $("slowModal").classList.remove("on"); closeMenu(); closeLb(); closeAdmin(); if (ctx && !wasOpen) setCtx(null); $("mentionBox").hidden = true; } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const wasOpen = !!document.querySelector(".modal.on, #lightbox.on"); $("confirmModal").classList.remove("on"); $("peopleModal").classList.remove("on"); $("uiModal").classList.remove("on"); $("profileModal").classList.remove("on"); $("pollModal").classList.remove("on"); $("pinsModal").classList.remove("on"); $("dmModal").classList.remove("on"); $("grpModal").classList.remove("on"); $("userModal").classList.remove("on"); $("searchModal").classList.remove("on"); $("slowModal").classList.remove("on"); closeMenu(); closeLb(); closeAdmin(); if (ctx && !wasOpen) setCtx(null); $("mentionBox").hidden = true; } });
 
 $("newBtn").addEventListener("click", () => { const b = $("msgs"); b.scrollTo({ top: b.scrollHeight, behavior: "smooth" }); $("newBtn").hidden = true; });
 $("msgs").addEventListener("scroll", () => { const b = $("msgs"); if (b.scrollHeight - b.scrollTop - b.clientHeight < 150) $("newBtn").hidden = true; }, { passive: true });
