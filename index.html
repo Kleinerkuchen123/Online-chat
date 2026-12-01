@@ -168,6 +168,10 @@ body.ui-light .me .bub,body.ui-light .me .bub a{color:#fff}
 .bub.pic .cap{padding:6px 9px 3px}
 .bub.pic>.time{position:absolute;right:12px;bottom:10px;background:rgba(0,0,0,.45);padding:3px 6px;border-radius:8px;opacity:.9;margin:0}
 .time{font-size:11px;opacity:.6;margin-left:10px;float:right;margin-top:6px;line-height:1}
+.tick{display:inline-flex;margin-left:4px;vertical-align:-2px}.tick svg{width:18px;height:12px}
+.tick.read{color:#7fe0ff}.me .bub .tick.read{color:#9ff0ff;filter:drop-shadow(0 0 2px rgba(0,0,0,.35))}
+body.ui-light .them .tick.read{color:var(--accent)}
+#menuRead{font-size:12px;color:var(--mute);margin:-4px 0 8px}
 .bub{cursor:pointer}
 .bub a{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .them .bub a{color:#7dd3fc}
@@ -669,7 +673,7 @@ body:not(.ui-tabs) #roomTabs{display:none!important}
 <!-- Dialog: Nachricht angeklickt -->
 <div id="msgMenu" class="modal">
   <div class="box glass">
-    <div id="menuPrev" class="mprev"></div>
+    <div id="menuPrev" class="mprev"></div><div id="menuRead" hidden></div>
     <div id="menuEmo" class="emo"></div>
     <button class="side-btn" id="mReply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg>Antworten</button>
     <button class="side-btn" id="mView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Bild ansehen &amp; speichern</button>
@@ -919,6 +923,7 @@ async function firebaseBackend() {
       offs.push(D.onValue(r("mods"), (s) => h.mods(s.val() || {}), () => {}));
       offs.push(D.onValue(r(`${b}/pins`), (s) => h.pins(s.val() || {}), () => {}));
       offs.push(D.onValue(r(isDM(room) ? "dmSettings" : `${b}/settings`), (s) => h.settings(s.val() || {}), () => {}));
+      offs.push(D.onValue(r(`${b}/read`), (s) => h.reads?.(s.val() || {}), () => {}));
       subMsgs = (n) => {
         msgOff?.();
         msgOff = D.onValue(D.query(r(`${b}/messages`), D.limitToLast(n)), (s) => {
@@ -930,6 +935,7 @@ async function firebaseBackend() {
     setLimit: (n) => subMsgs?.(n),
     async fetchAll() { const s = await D.get(r(`${RP()}/messages`)), l = []; s.forEach((c) => { l.push({ id: c.key, ...c.val() }); }); return l; },
     pin: (id, m, on) => (on ? D.set(r(`${RP()}/pins/${id}`), { by: user.id, byName: user.name, at: D.serverTimestamp(), name: m.name || "?", text: preview(m).slice(0, 200), time: m.time || 0 }) : D.remove(r(`${RP()}/pins/${id}`))),
+    setRead: (t) => D.set(r(`${RP()}/read/${user.id}`), t).catch(() => {}),
     setSlow: (sec, dm = isDM(room)) => { const p = dm ? "dmSettings/slow" : `${RP()}/settings/slow`; return sec ? D.set(r(p), sec) : D.remove(r(p)); },
     getDmSlow: async () => Number((await D.get(r("dmSettings/slow"))).val()) || 0,
     setMod: (uid, on) => (on ? D.set(r(`mods/${uid}`), true) : D.remove(r(`mods/${uid}`))),
@@ -1035,6 +1041,7 @@ function demoBackend() {
   const demoAv = {};
   const demoProf = { leon: { status: "🎮 zockt gerade" }, mia: { status: "📚 Hausaufgaben", color: "#ec4899" }, max: { status: "🚒 bei der Feuerwehr" } };
   const demoMutes = { jonas: Date.now() + 45 * 60e3 };
+  const demoReads = {};
   let demoMembers = { schule: { leon: true, mia: true, max: true, sophie: true, jonas: true }, glashuetten: { leon: true, mia: true, max: true } }, memCbs = [];
   const emitMembers = () => { memCbs.forEach(([rid, cb]) => cb({ ...demoMembers[rid] })); ROOMS.forEach((x) => h?.access(x.id, !!demoMembers[x.id][me.id])); };
   let demoLog = [{ id: "l1", room: "schule", uid: "leon", name: "Leon", text: "Ups, falscher Chat 🙈", time: Date.now() - 3 * 3600e3, by: "leon", byName: "Leon", at: Date.now() - 3 * 3600e3 + 20e3, mode: "einzeln" }], logCbs = [];
@@ -1093,6 +1100,7 @@ function demoBackend() {
       }
       emitDms();
       if (isDM(room) && !rooms[room]) rooms[room] = [];
+      h.reads?.({ ...(demoReads[room] || {}) });
       h.mods({ ...demoMods }); h.pins({ ...(demoPins[room] || {}) }); h.settings({ ...(isDM(room) ? demoDmSettings : demoSettings[room] || {}) });
       if (roomInfo(room).protect && !me.admin && !demoMembers[room]?.[me.id]) { h.status(true); h.online([]); h.roster(users.map((u) => ({ id: u.id, name: u.name, admin: !!u.admin }))); h.locked(); return; }
       h.status(true); h.typing([]);
@@ -1103,6 +1111,7 @@ function demoBackend() {
     },
     async send(msg) {
       rooms[room].push({ id: "m" + Date.now(), uid: me.id, name: me.name, ...msg, time: Date.now() }); emit();
+      { const rm = room, who = isDM(rm) ? [dmOther(rm)] : ["leon", "mia"]; setTimeout(() => { const rd = (demoReads[rm] ||= {}); who.forEach((u) => (rd[u] = Date.now())); if (room === rm) h?.reads?.({ ...rd }); }, 1500); }
       if (isDM(room)) {
         const other = dmOther(room), rm = room;
         (demoDms[me.id] ||= {})[rm] = { with: other, last: Date.now(), from: me.id, preview: preview(msg).slice(0, 80) }; emitDms();
@@ -1136,6 +1145,7 @@ function demoBackend() {
     setLimit() { emit(); },
     async fetchAll() { return [...(rooms[room] || [])]; },
     async pin(id, m, on) { if (on) demoPins[room][id] = { by: me.id, byName: me.name, at: Date.now(), name: m.name, text: preview(m).slice(0, 200), time: m.time }; else delete demoPins[room][id]; h?.pins({ ...demoPins[room] }); },
+    async setRead() {},
     async setSlow(sec, dm = isDM(room)) { const t = dm ? demoDmSettings : demoSettings[room]; if (sec) t.slow = sec; else delete t.slow; if (dm === isDM(room)) h?.settings({ ...t }); },
     async getDmSlow() { return demoDmSettings.slow || 0; },
     async setMod(uid, on) { if (on) demoMods[uid] = true; else delete demoMods[uid]; h?.mods({ ...demoMods }); },
@@ -1162,7 +1172,16 @@ function demoBackend() {
 // ---- Bausteine für Nachrichten ----
 const REACTS = [["like", "👍"], ["lol", "😂"], ["love", "❤️"], ["wow", "😮"], ["fire", "🔥"]];
 let sigs = {}, lastRead = 0;
-const sigOf = (m) => JSON.stringify([m.text, m.edited, m.reactions, m.votes, m.replyTo, (avatars[m.uid] || "").length, profiles[m.uid]?.color]);
+// Gelesen-Haken: ✓ = gesendet, ✓✓ blau = gelesen (privat: vom anderen, Gruppe: von mindestens einer Person)
+let readMap = {}, sentRead = 0;
+const readersOf = (m) => Object.entries(readMap).filter(([u, t]) => u !== me.id && Number(t) >= (m.time || 0)).map(([u]) => u);
+const tickOf = (m) => {
+  if (!me || m.uid !== me.id || m.pending) return "";
+  const n = readersOf(m).length, read = n > 0;
+  const title = read ? (isDM(room) ? "Gelesen" : `Gelesen von ${n}`) : "Gesendet";
+  return `<span class="tick ${read ? "read" : ""}" title="${title}"><svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 8-9"/>${read ? '<path d="M10.5 12.5l8-9"/><path d="M8.6 10.6l1.9 1.9"/>' : ""}</svg></span>`;
+};
+const sigOf = (m) => JSON.stringify([tickOf(m), m.text, m.edited, m.reactions, m.votes, m.replyTo, (avatars[m.uid] || "").length, profiles[m.uid]?.color]);
 const nameById = (id) => (id === me?.id ? me.name : (roster.find((u) => u.id === id) || presence.find((u) => u.id === id) || {}).name || "?");
 const knownNames = () => [...new Set([...roster.map((u) => u.name), ...presence.map((u) => u.name)])];
 const mentionsMe = (m) => !!me && (m.text || "").split(/\s+/).some((w) => w.startsWith("@") && slugify(w.slice(1)) === slugify(me.name));
@@ -1202,7 +1221,7 @@ function reactsHtml(m) {
 }
 function rowInner(m, first) {
   const mine = m.uid === me.id, t = m.time || Date.now();
-  const time = `<span class="time">${esc(timeOf(t))}${m.edited ? '<span class="edited">bearbeitet</span>' : ""}</span>`;
+  const time = `<span class="time">${esc(timeOf(t))}${m.edited ? '<span class="edited">bearbeitet</span>' : ""}${tickOf(m)}</span>`;
   const quote = m.replyTo ? `<span class="quote" data-jump="${esc(m.replyTo.id)}"><b>${esc(m.replyTo.name)}</b>${esc(m.replyTo.text || "Foto")}</span>` : "";
   let body;
   if (m.poll) body = `<div class="bub poll">${quote}${pollHtml(m)}${time}</div>`;
@@ -1291,6 +1310,8 @@ function markRead() {
   const dl = (isDM(room) ? dmList.find((d) => d.id === room)?.last : roomLast[room]) || 0;
   const t = Math.max(dl, ...lastList.map((m) => m.time || 0));
   if (t > lastRead) { lastRead = t; store.set(`nc-read-${me.id}-${room}`, String(t)); }
+  const mt = Math.max(...lastList.map((m) => m.time || 0));
+  if (mt > sentRead && mt > (Number(readMap[me.id]) || 0)) { sentRead = mt; backend.setRead?.(mt); }
 }
 
 let presence = [], roster = [], roomMembers = null, roomMembersOff = null; // roomMembers: wer für den aktuellen Raum freigeschaltet ist
@@ -1445,7 +1466,7 @@ async function openRoom(id) {
   room = roomInfo(id).id; if (!isDM(room)) store.set("nc-room-" + me.id, room);
   $$('[data-act="clear"]').forEach((b) => { b.hidden = isDM(room) ? false : !me.admin; b.title = isDM(room) ? "Privaten Chat löschen" : "Chat-Verlauf löschen"; b.setAttribute("aria-label", b.title); });
   if (isDM(room)) { dmSeen[room] = Date.now(); $("peopleModal").classList.remove("on"); }
-  rendered = []; presence = []; lastList = []; sigs = {}; $("msgs").innerHTML = ""; $("newBtn").hidden = true;
+  rendered = []; presence = []; lastList = []; sigs = {}; readMap = {}; sentRead = 0; $("msgs").innerHTML = ""; $("newBtn").hidden = true;
   if (!joinedOnce) { dmList = []; dmSeen = {}; dmFirst = true; joinedOnce = true; }
   msgLimit = 150; keepScroll = null; pendingJump = null; pins = {}; pinsReady = false; pinTop = undefined; $("pinBar").classList.remove("pop"); slowSecs = 0; slowUntil = 0; searchCache = null; renderPins(); renderSlow();
   setCtx(null); clearImage(); renderTyping([]); showLock(false);
@@ -1469,6 +1490,7 @@ async function openRoom(id) {
     mods: (m) => { mods = m || {}; refreshBadge(); renderPeople(); renderAdminUsers(); renderPins(); renderSlow(); },
     pins: (p) => { pins = p || {}; renderPins(); if (!pinsReady) { pinsReady = true; pinTop = pinList()[0] ? `${pinList()[0].id}:${pinList()[0].at || 0}` : null; } },
     settings: (st) => { slowSecs = Number(st?.slow) || 0; renderSlow(); },
+    reads: (rd) => { readMap = rd || {}; renderMessages(lastList); },
     dms: (l) => { dmUpdate(l || []); },
     access: (rid, ok) => {
       roomAccess[rid] = ok; renderRoomTabs(); renderPeople();
@@ -1612,6 +1634,9 @@ function openMenu(m) {
   $("mPin").hidden = !canModerate() || isDM(room); $("mPinTxt").textContent = pins[m.id] ? "Lösen" : "Anpinnen";
   const muteable = canModerate() && !mine && !isMod(m.uid) && !adminIds().includes(m.uid);
   $("mMute").hidden = !muteable || isDM(room);
+  const rd = mine ? readersOf(m) : [];
+  $("menuRead").hidden = !mine;
+  $("menuRead").textContent = !rd.length ? "✓ Gesendet · noch nicht gelesen" : isDM(room) ? "✓✓ Gelesen" : "✓✓ Gelesen von: " + rd.map(nameOf).join(", ");
   $("msgMenu").classList.add("on");
 }
 const closeMenu = () => $("msgMenu").classList.remove("on");
